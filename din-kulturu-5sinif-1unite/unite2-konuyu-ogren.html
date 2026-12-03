@@ -933,6 +933,27 @@
   .ab-ikon > .ka-svg{ border-radius:50%; }
 </style>
 <link rel="stylesheet" href="../ortak/hafiza-kartlari.css">
+<style id="ntoOyunStil">
+/* Namaz Türlerini Keşfediyorum — sayfa içi oyun alanı (ekleme, 2026-12-02) */
+.nto-oyun-blok{
+  margin:18px 0 6px; padding:14px; border-radius:16px;
+  background:#f0fdfa; border:2px solid #0f766e; scroll-margin-top:72px;
+  position:relative; z-index:3; /* sayfanın sol zaman çizgisi oyunun üstüne binmesin */
+}
+.nto-oyun-ust{ margin:0 0 4px; font-weight:800; font-size:1.05em; color:#115e59; }
+.nto-oyun-aciklama{ margin:0 0 12px; font-size:.95em; color:#22333b; }
+.nto-oyun-cerceve{
+  display:block; width:100%; border:0; border-radius:12px; background:#f4f6fb;
+  height:clamp(580px, calc(100vh - 120px), 880px);
+  box-shadow:0 2px 10px rgba(15,23,42,.10);
+}
+@media (max-width:640px){
+  /* Telefonda oyun alanı ekran genişliğine yayılır (konumunu sayfa sonundaki betik ayarlar). */
+  .nto-oyun-blok{ border-radius:0; border-left:0; border-right:0; padding:10px 6px; }
+  .nto-oyun-ust, .nto-oyun-aciklama{ padding:0 6px; }
+  .nto-oyun-cerceve{ height:clamp(560px, calc(100vh - 90px), 820px); height:clamp(560px, calc(100dvh - 90px), 820px); }
+}
+</style>
 </head>
 <body>
 <div id="portalNav" data-sinif="5" data-unite="2" data-asama="ogren"></div>
@@ -1055,12 +1076,23 @@
       </div>
     </div>
   </div>
+  <!-- Namaz Kavram Atölyesi (ekleme, 2026-12-03): kavram kartları, eşleştirme, boşluk, D-Y, test, ipucu, ayırt et, düzelt, kavram haritası, rapor -->
+  <link rel="stylesheet" href="kavram-atolyesi-u2/kat2-atolye.css">
+  <div class="ka-oyun kat2-yer" id="kavram-atolyesi" data-kat2-atolye></div>
+  <script src="kavram-atolyesi-u2/kat2-veri.js"></script><script src="kavram-atolyesi-u2/kat2-atolye.js"></script>
     <p><b>Namaz Çeşitleri:</b></p>
     <ul>
       <li><b>Farz namazlar</b> — Sabah, öğle, ikindi, akşam, yatsı (günde 5 vakit) + Cuma namazı + Cenaze namazı.</li>
       <li><b>Vacip namazlar</b> — Ramazan ve Kurban Bayramı namazları, vitir namazı.</li>
       <li><b>Nafile (sünnet) namazlar</b> — Farz namazların öncesi/sonrasında kılınanlar, teravih, teheccüt.</li>
     </ul>
+
+    <!-- Namaz Türlerini Keşfediyorum oyunu — Namaz Çeşitleri konusunun hemen altında, sayfa akışında (ekleme, 2026-12-02) -->
+    <div class="nto-oyun-blok" id="namaz-cesitleri-oyunu">
+      <p class="nto-oyun-ust">🎮 Oyunla Pekiştir</p>
+      <p class="nto-oyun-aciklama">Farz, vacip ve sünnet namazları altı bölümde tanı: <b>Görsel Eşleştirme</b>, <b>Bilmece</b>, <b>Doğru–Yanlış</b>, <b>Namaz Çeşitlerini Bul</b>, <b>Kavram Eşleştirme</b> ve <b>Hafıza Eşleştirme</b>.</p>
+      <iframe class="nto-oyun-cerceve" title="Namaz Türlerini Keşfediyorum oyunu"></iframe>
+    </div>
   </div>
   <div class="zb-kutu zb-merak">
     <p class="zb-baslik">🤔 Merak Ettin mi?</p>
@@ -3350,7 +3382,7 @@ function labirent2Hareket(dr, dc){
 }
 document.addEventListener('keydown', (e)=>{
   const aktifBolum = document.getElementById('labirent2');
-  if(!aktifBolum.classList.contains('aktif')) return;
+  if(!aktifBolum || !aktifBolum.classList.contains('aktif')) return;
   const etiket = document.activeElement ? document.activeElement.tagName : '';
   if(etiket==='INPUT' || etiket==='TEXTAREA') return;
   if(e.key==='ArrowUp'){ e.preventDefault(); labirent2Hareket(-1,0); }
@@ -4179,5 +4211,1871 @@ document.addEventListener('DOMContentLoaded', zbTekrarHatirlatmaKontrol);
 <script src="../ortak/hafiza-veri.js"></script>
 <script src="../ortak/hafiza-kartlari.js"></script>
 <script src="../ortak/sure-dinle.js"></script>
+<!-- Namaz Türlerini Keşfediyorum: oyunun kendisi (metin olarak saklanır, yukarıdaki sayfa içi alanda açılır) -->
+<script type="text/plain" id="nto-oyun-kaynak"><!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Namaz Türlerini Keşfediyorum</title>
+<style>
+  :root {
+    --bg: #f4f6fb;
+    --panel: #ffffff;
+    --ink: #1f2937;
+    --muted: #4b5563;
+    --line: #d1d5db;
+    --brand: #0f766e;
+    --brand-dark: #115e59;
+    --farz: #1e40af;   --farz-bg: #dbeafe;
+    --vacip: #92400e;  --vacip-bg: #fef3c7;
+    --sunnet: #9f1239; --sunnet-bg: #ffe4e6;
+    --ok: #166534;     --ok-bg: #dcfce7;
+    --warn: #9a3412;   --warn-bg: #ffedd5;
+    --radius: 16px;
+    --shadow: 0 2px 10px rgba(15, 23, 42, .08);
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-size: 1.0625rem;
+    line-height: 1.5;
+    color: var(--ink);
+    background: var(--bg);
+  }
+  [hidden] { display: none !important; }
+  .sr-only {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+  }
+  .skip {
+    position: absolute; left: 8px; top: -60px; z-index: 50;
+    background: #111827; color: #fff; padding: 8px 14px; border-radius: 8px;
+  }
+  .skip:focus { top: 8px; }
+  :focus-visible {
+    outline: 3px solid #111827;
+    outline-offset: 3px;
+    box-shadow: 0 0 0 7px #fde047;
+  }
+
+  /* Üst çubuk */
+  .topbar {
+    position: sticky; top: 0; z-index: 20;
+    background: var(--brand-dark); color: #fff;
+    box-shadow: 0 2px 8px rgba(0,0,0,.15);
+  }
+  .topbar-in {
+    max-width: 1040px; margin: 0 auto; padding: 10px 16px;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.05rem; }
+  .brand svg { width: 30px; height: 30px; flex: none; }
+  .status { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .section-label { font-size: .95rem; opacity: .95; }
+  .score {
+    background: #fff; color: var(--brand-dark); font-weight: 800;
+    padding: 4px 14px; border-radius: 999px; white-space: nowrap;
+  }
+
+  main { max-width: 1040px; margin: 0 auto; padding: 20px 16px 40px; }
+  .panel {
+    background: var(--panel); border-radius: var(--radius);
+    box-shadow: var(--shadow); padding: 24px;
+  }
+  .center { text-align: center; }
+  h1, h2, h3 { line-height: 1.25; margin: 0 0 10px; }
+  h1 { font-size: clamp(1.7rem, 4.5vw, 2.4rem); color: var(--brand-dark); }
+  h2 { font-size: clamp(1.3rem, 3.5vw, 1.7rem); color: var(--brand-dark); }
+  h1:focus, h2:focus { outline: none; box-shadow: none; }
+  p { margin: 0 0 12px; }
+  .lead { font-size: 1.2rem; color: var(--muted); }
+  .small { font-size: .95rem; color: var(--muted); }
+
+  /* Düğmeler */
+  .btn {
+    font: inherit; font-weight: 700; cursor: pointer;
+    border: 2px solid transparent; border-radius: 12px;
+    padding: 12px 22px; min-height: 48px;
+  }
+  .btn.primary { background: var(--brand); color: #fff; }
+  .btn.primary:hover { background: var(--brand-dark); }
+  .btn.big { font-size: 1.2rem; padding: 14px 34px; }
+
+  /* Açılış */
+  .hero { text-align: center; padding: 28px 22px; }
+  .hero-art { width: min(320px, 80%); height: auto; margin: 0 auto 8px; display: block; }
+  .legend {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px;
+    margin: 18px 0; text-align: left;
+  }
+  .legend-item { border-radius: 14px; padding: 14px; display: flex; gap: 10px; align-items: flex-start; }
+  .legend-item svg { width: 38px; height: 38px; flex: none; }
+  .legend-item b { display: block; font-size: 1.1rem; }
+  .legend-item span { font-size: .95rem; }
+  .steps {
+    text-align: left; max-width: 560px; margin: 0 auto 14px; padding-left: 1.4em;
+  }
+  .steps li { margin-bottom: 6px; }
+
+  .cat-farz   { background: var(--farz-bg);   color: var(--farz); }
+  .cat-vacip  { background: var(--vacip-bg);  color: var(--vacip); }
+  .cat-sunnet { background: var(--sunnet-bg); color: var(--sunnet); }
+  .legend-item span, .legend-item b { color: var(--ink); }
+  .legend-item.cat-farz b { color: var(--farz); }
+  .legend-item.cat-vacip b { color: var(--vacip); }
+  .legend-item.cat-sunnet b { color: var(--sunnet); }
+
+  /* Bölüm başlığı ve ilerleme */
+  .sec-head { margin-bottom: 14px; }
+  .progress-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .counter { font-weight: 700; white-space: nowrap; }
+  .bar {
+    flex: 1; min-width: 160px; height: 14px; border-radius: 999px;
+    background: #e5e7eb; overflow: hidden; border: 1px solid #cbd5e1;
+  }
+  .bar-fill { display: block; height: 100%; width: 0; background: var(--brand); transition: width .25s ease; }
+
+  /* Eşleştirme kartları */
+  .card-grid {
+    display: grid; gap: 12px;
+    grid-template-columns: repeat(auto-fill, minmax(165px, 1fr));
+  }
+  .ncard {
+    font: inherit; color: inherit; text-align: center; cursor: pointer;
+    background: #fff; border: 2px solid var(--line); border-radius: var(--radius);
+    padding: 10px 10px 12px; display: flex; flex-direction: column; align-items: center; gap: 6px;
+    box-shadow: var(--shadow); position: relative; min-height: 100%;
+  }
+  .ncard:hover { border-color: var(--brand); }
+  .ncard-art { width: 100%; display: block; }
+  .ncard-art svg { width: 100%; height: auto; display: block; border-radius: 10px; }
+  .ncard-name { font-weight: 800; font-size: 1.05rem; line-height: 1.25; }
+  .ncard-tag {
+    font-size: .85rem; background: #f1f5f9; color: #334155;
+    border-radius: 999px; padding: 2px 10px;
+  }
+  .ncard[aria-pressed="true"] {
+    border: 3px solid var(--brand); background: #f0fdfa;
+    transform: translateY(-2px);
+  }
+  .ncard[aria-pressed="true"]::after {
+    content: "Seçildi"; position: absolute; top: 8px; right: 8px;
+    background: var(--brand); color: #fff; font-size: .8rem; font-weight: 700;
+    padding: 2px 8px; border-radius: 999px;
+  }
+  .ncard.tried { border-color: #ea580c; }
+  .ncard.matched { cursor: default; box-shadow: none; }
+  .ncard.matched.cat-farz   { border-color: var(--farz);   background: var(--farz-bg); }
+  .ncard.matched.cat-vacip  { border-color: var(--vacip);  background: var(--vacip-bg); }
+  .ncard.matched.cat-sunnet { border-color: var(--sunnet); background: var(--sunnet-bg); }
+  .ncard.matched .ncard-name, .ncard.matched .ncard-tag { color: var(--ink); }
+  .ncard-badge {
+    display: none; align-items: center; gap: 6px; font-weight: 800; font-size: .95rem;
+  }
+  .ncard-badge svg { width: 22px; height: 22px; }
+  .ncard.matched .ncard-badge { display: inline-flex; }
+
+  /* Grup kutuları (altta sabit) */
+  .binbar {
+    position: sticky; bottom: 0; z-index: 10; margin-top: 16px;
+    background: rgba(255,255,255,.98); border: 1px solid var(--line);
+    border-radius: var(--radius) var(--radius) 0 0;
+    box-shadow: 0 -4px 14px rgba(15, 23, 42, .10); padding: 10px;
+  }
+  .bins { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .bin {
+    font: inherit; cursor: pointer; text-align: left;
+    border: 3px solid currentColor; border-radius: 14px; padding: 10px;
+    display: grid; grid-template-columns: auto 1fr; gap: 4px 10px; align-items: center;
+    min-height: 64px;
+  }
+  .bin svg { width: 40px; height: 40px; grid-row: span 2; }
+  .bin-name { font-weight: 800; font-size: 1.15rem; }
+  .bin-count { font-weight: 700; font-size: .9rem; color: var(--ink); }
+  .bin-def { grid-column: 1 / -1; font-size: .88rem; color: var(--ink); }
+  .bin-items { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 4px; }
+  .bin-items span {
+    background: #fff; color: var(--ink); border-radius: 999px; padding: 1px 8px; font-size: .8rem;
+    border: 1px solid currentColor;
+  }
+  .bins.waiting .bin { opacity: .8; }
+  .bins.ready .bin { box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--brand); }
+  .bin:hover { filter: brightness(.97); }
+  .binbar .feedback { margin: 0 0 10px; }
+  .match-next { margin-top: 10px; width: 100%; }
+
+  /* Geri bildirim */
+  .feedback {
+    border-radius: 12px; padding: 10px 14px; margin: 14px 0; min-height: 2.8em;
+    background: #f1f5f9; color: var(--ink); font-weight: 600;
+  }
+  .feedback:empty { display: none; }
+  .binbar .feedback:empty { display: block; }
+  .feedback.ok { background: var(--ok-bg); color: var(--ok); }
+  .feedback.warn { background: var(--warn-bg); color: var(--warn); }
+  .feedback .exp { display: block; font-weight: 500; color: var(--ink); margin-top: 4px; }
+
+  /* Soru ekranları */
+  .q-panel { display: flex; gap: 16px; align-items: center; }
+  .q-panel svg { width: 72px; height: 72px; flex: none; }
+  .q-kind { font-size: .9rem; font-weight: 700; color: var(--brand-dark); text-transform: uppercase; letter-spacing: .04em; margin: 0 0 4px; }
+  .q-text { font-size: clamp(1.15rem, 3vw, 1.4rem); font-weight: 700; margin: 0; }
+  .options { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 16px; }
+  .opt {
+    font: inherit; font-weight: 700; text-align: left; cursor: pointer;
+    background: #fff; color: var(--ink); border: 2px solid var(--line); border-radius: 14px;
+    padding: 14px 16px; min-height: 60px; display: flex; align-items: center; gap: 12px;
+    box-shadow: var(--shadow);
+  }
+  .opt:hover:not(:disabled) { border-color: var(--brand); }
+  .opt-key {
+    flex: none; width: 34px; height: 34px; border-radius: 50%;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: #e2e8f0; color: #0f172a; font-weight: 800;
+  }
+  .opt svg { width: 30px; height: 30px; flex: none; }
+  .opt:disabled { cursor: default; opacity: 1; color: var(--ink); }
+  .opt.correct { border: 3px solid var(--ok); background: var(--ok-bg); }
+  .opt.wrong { border: 3px solid var(--warn); background: var(--warn-bg); }
+  .opt-mark { margin-left: auto; font-size: .9rem; white-space: nowrap; }
+  .opt.correct .opt-mark { color: var(--ok); }
+  .opt.wrong .opt-mark { color: var(--warn); }
+  .tf-buttons { grid-template-columns: repeat(2, 1fr); }
+  .tf-buttons .opt { justify-content: center; font-size: 1.2rem; min-height: 72px; }
+  .actions { display: flex; justify-content: flex-end; margin-top: 8px; }
+
+  /* Ara ve bitiş ekranı */
+  .big-icon { width: 90px; height: 90px; margin: 0 auto 10px; display: block; }
+  .final-score { font-size: clamp(2rem, 7vw, 3rem); font-weight: 900; color: var(--brand-dark); margin: 6px 0; }
+  .final-bar { max-width: 420px; margin: 0 auto 14px; }
+  .done-list { list-style: none; padding: 0; margin: 14px auto; max-width: 460px; text-align: left; }
+  .done-list li {
+    display: flex; justify-content: space-between; gap: 10px;
+    border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; margin-bottom: 8px; background: #f8fafc;
+  }
+  .done-list .check { color: var(--ok); font-weight: 800; }
+  .recap { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 18px 0; text-align: left; }
+  .recap > div { border-radius: 14px; padding: 12px 14px; }
+  .recap h3 { display: flex; align-items: center; gap: 8px; font-size: 1.1rem; margin-bottom: 6px; }
+  .recap h3 svg { width: 28px; height: 28px; }
+  .recap ul { margin: 0; padding-left: 1.2em; color: var(--ink); font-size: .95rem; }
+  .teacher {
+    text-align: left; margin-top: 22px; border: 1px dashed #94a3b8; border-radius: 12px;
+    padding: 10px 14px; background: #f8fafc; font-size: .95rem;
+  }
+  .teacher summary { cursor: pointer; font-weight: 800; color: #334155; min-height: 32px; }
+  .teacher p { margin: 8px 0 0; }
+
+  /* 4. Bölüm: Namaz Çeşitlerini Bul */
+  .find-task {
+    display: flex; align-items: center; gap: 12px; margin: 0 0 12px;
+    border: 3px solid currentColor; border-radius: 14px; padding: 10px 14px;
+  }
+  .find-task svg { width: 42px; height: 42px; flex: none; }
+  .find-task-text { font-weight: 800; font-size: clamp(1.1rem, 3vw, 1.35rem); line-height: 1.3; }
+  .find-task-text b { text-transform: uppercase; letter-spacing: .03em; }
+  .find-task-sub { display: block; font-size: .9rem; font-weight: 600; color: var(--ink); }
+  .ncard.nope { border: 2px dashed #ea580c; background: #fff7ed; cursor: default; box-shadow: none; }
+  .ncard.nope .ncard-badge { display: inline-flex; color: var(--warn); }
+  .ncard.rest { cursor: default; box-shadow: none; opacity: .75; }
+
+  /* 5. Bölüm: Kavram Eşleştirme */
+  .pair-cols { display: grid; grid-template-columns: minmax(120px, .7fr) 1.3fr; gap: 14px; align-items: start; }
+  .pair-col { display: flex; flex-direction: column; gap: 10px; }
+  .pair-col h3 { font-size: 1rem; color: var(--muted); margin: 0; }
+  .pbtn {
+    font: inherit; color: var(--ink); text-align: left; cursor: pointer; line-height: 1.3;
+    background: #fff; border: 2px solid var(--line); border-radius: 12px;
+    padding: 10px 12px; min-height: 52px; box-shadow: var(--shadow);
+  }
+  .pbtn.word { font-weight: 800; font-size: 1.08rem; color: var(--brand-dark); }
+  .pbtn:hover:not(:disabled) { border-color: var(--brand); }
+  .pbtn[aria-pressed="true"] { border: 3px solid var(--brand); background: #f0fdfa; }
+  .pbtn.tried { border-color: #ea580c; background: var(--warn-bg); }
+  .pbtn.done { border-color: var(--ok); background: var(--ok-bg); color: var(--ink); cursor: default; box-shadow: none; }
+  .pbtn.done::before { content: "✓ "; color: var(--ok); font-weight: 800; }
+
+  /* 6. Bölüm: Hafıza Eşleştirme */
+  .mem-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  .mcard {
+    font: inherit; cursor: pointer; min-height: 108px; padding: 8px; line-height: 1.25;
+    border-radius: 14px; border: 2px solid var(--brand-dark); background: var(--brand); color: #fff;
+    font-weight: 900; font-size: 2rem; box-shadow: var(--shadow);
+    display: flex; align-items: center; justify-content: center; text-align: center;
+  }
+  .mcard:hover:not(:disabled) { filter: brightness(1.08); }
+  .mcard.open { background: #fff; color: var(--ink); font-size: 1rem; font-weight: 600; border-color: var(--line); }
+  .mcard.open.name { font-weight: 900; font-size: 1.1rem; color: var(--brand-dark); background: #f0fdfa; }
+  .mcard.miss { background: var(--warn-bg); border-color: #ea580c; }
+  .mcard.done { background: var(--ok-bg); border-color: var(--ok); color: var(--ink); cursor: default; box-shadow: none; }
+
+  /* Sürükle-bırak */
+  .ncard:not(:disabled), .pbtn.word:not(:disabled) { cursor: grab; }
+  .ncard, .pbtn.word { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  /* Dokunmatikte kaydırma/sürükleme ayrımını betik yapar (tarayıcı sürüklemeyi iptal etmesin). */
+  .ncard:not(:disabled), .pbtn.word:not(:disabled) { touch-action: none; }
+  .ncard.hold, .pbtn.word.hold { transform: scale(.96); border-color: var(--brand); }
+  .ncard.dragging, .pbtn.word.dragging { opacity: .4; }
+  .drag-ghost {
+    position: fixed; left: 0; top: 0; z-index: 1000; pointer-events: none;
+    background: var(--brand-dark); color: #fff; font-weight: 800; font-size: 1.05rem;
+    padding: 10px 18px; border-radius: 999px; white-space: nowrap;
+    max-width: 85vw; overflow: hidden; text-overflow: ellipsis;
+    box-shadow: 0 10px 24px rgba(15, 23, 42, .3);
+  }
+  body.drag-on, body.drag-on * { cursor: grabbing !important; }
+  .bin.drop-hover { transform: scale(1.04); box-shadow: 0 0 0 4px #fff, 0 0 0 8px var(--brand); }
+  .pbtn.drop-hover { border: 3px solid var(--brand); background: #f0fdfa; }
+
+  /* Açılış: bölüme doğrudan git */
+  .jump { margin: 18px auto 0; max-width: 620px; }
+  .jump p { margin: 0 0 8px; }
+  .jump-list { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+  .jump-list .btn {
+    padding: 8px 14px; min-height: 44px; font-size: .95rem;
+    background: #fff; border-color: var(--brand); color: var(--brand-dark);
+  }
+  .jump-list .btn:hover { background: #f0fdfa; }
+
+  @media (max-width: 700px) {
+    .legend, .recap { grid-template-columns: 1fr; }
+    .bin { grid-template-columns: 1fr; justify-items: center; text-align: center; padding: 8px 4px; }
+    .bin svg { grid-row: auto; width: 32px; height: 32px; }
+    .bin-name { font-size: 1rem; }
+    .bin-def, .bin-items { display: none; }
+    .card-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .ncard-name { font-size: .98rem; }
+    .options { grid-template-columns: 1fr; }
+    .tf-buttons { grid-template-columns: repeat(2, 1fr); }
+    .panel { padding: 18px; }
+    .q-panel svg { width: 52px; height: 52px; }
+    .brand span { font-size: .95rem; }
+    .binbar .feedback { font-size: .92rem; padding: 8px 12px; }
+    .pair-cols { grid-template-columns: minmax(108px, .7fr) 1.3fr; gap: 8px; }
+    .pbtn { padding: 8px 8px; font-size: .92rem; overflow-wrap: anywhere; }
+    .pbtn.word { font-size: .98rem; }
+    .mem-grid { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .mcard { min-height: 96px; }
+    .mcard.open { font-size: .88rem; }
+    .mcard.open.name { font-size: .95rem; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; }
+    .ncard[aria-pressed="true"] { transform: none; }
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">İçeriğe geç</a>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <div class="brand">
+      <svg viewBox="0 0 40 40" aria-hidden="true">
+        <circle cx="20" cy="20" r="19" fill="#fff"/>
+        <path d="M9 30h22v-9H9z" fill="#0f766e"/>
+        <path d="M11 21a9 9 0 0 1 18 0z" fill="#0f766e"/>
+        <rect x="19.2" y="7" width="1.6" height="5" fill="#0f766e"/>
+      </svg>
+      <span>Namaz Türlerini Keşfediyorum</span>
+    </div>
+    <div class="status">
+      <span id="sectionLabel" class="section-label">Başlangıç</span>
+      <span class="score"><span aria-hidden="true">⭐ </span>Puan: <strong id="scoreValue">0</strong></span>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+
+  
+  <section id="screen-start" class="screen" aria-labelledby="startTitle">
+    <div class="panel hero">
+      <svg class="hero-art" viewBox="0 0 320 120" aria-hidden="true">
+        <rect x="0" y="0" width="320" height="120" rx="18" fill="#ecfdf5"/>
+        <rect x="0" y="96" width="320" height="24" rx="0" fill="#d1fae5"/>
+        <g transform="translate(40 26)">
+          <rect x="0" y="0" width="64" height="64" rx="12" fill="#1e40af"/>
+          <text x="32" y="44" text-anchor="middle" font-size="34" font-weight="800" fill="#fff" font-family="system-ui, sans-serif">F</text>
+        </g>
+        <g transform="translate(128 22)">
+          <path d="M32 0 L66 68 H-2 Z" fill="#92400e"/>
+          <text x="32" y="58" text-anchor="middle" font-size="30" font-weight="800" fill="#fff" font-family="system-ui, sans-serif">V</text>
+        </g>
+        <g transform="translate(216 26)">
+          <circle cx="32" cy="32" r="32" fill="#9f1239"/>
+          <text x="32" y="44" text-anchor="middle" font-size="34" font-weight="800" fill="#fff" font-family="system-ui, sans-serif">S</text>
+        </g>
+      </svg>
+      <h1 id="startTitle" tabindex="-1">Namaz Türlerini Keşfediyorum</h1>
+      <p class="lead">Farz, vacip ve sünnet namazları tanıyalım!</p>
+
+      <div class="legend" id="legend"></div>
+
+      <ol class="steps">
+        <li><b>Görsel Eşleştirme:</b> Namaz kartlarını doğru gruba sürükle.</li>
+        <li><b>Bilmece:</b> İpuçlarını oku, doğru cevabı seç.</li>
+        <li><b>Doğru–Yanlış:</b> Her ifadenin doğru mu yanlış mı olduğuna karar ver.</li>
+        <li><b>Namaz Çeşitlerini Bul:</b> Her turda istenen gruptaki namazların hepsini bul.</li>
+        <li><b>Kavram Eşleştirme:</b> Namazla ilgili kelimeleri anlamlarının üstüne sürükle.</li>
+        <li><b>Hafıza Eşleştirme:</b> Kartları çevir, namazı onu anlatan ipucuyla eşleştir.</li>
+      </ol>
+      <p class="small">Her doğru cevap 10 puan. Eşleştirmede kartı ilk denemede bulamazsan 5 puan kazanırsın. Bul bölümünde yanlış karta basarsan o turda bulduğun sonraki kartlar 5 puan olur.</p>
+      <button type="button" class="btn primary big" id="startBtn">Oyuna Başla</button>
+      <div class="jump">
+        <p class="small">veya doğrudan bir bölüme git:</p>
+        <div class="jump-list" id="jumpList" role="group" aria-label="Bölüm seç"></div>
+      </div>
+    </div>
+  </section>
+
+  
+  <section id="screen-match" class="screen" aria-labelledby="matchTitle" hidden>
+    <div class="sec-head">
+      <h2 id="matchTitle" tabindex="-1">1. Bölüm: Görsel Eşleştirme</h2>
+      <p>Namaz kartını tut ve alttaki doğru gruba sürükle. Telefonda karta kısa bir an basılı tutup sürükle.</p>
+      <div class="progress-row">
+        <span class="counter" id="matchCounter">Eşleşen kart: 0 / 9</span>
+        <div class="bar" role="progressbar" id="matchBar" aria-label="1. bölüm ilerlemesi"
+             aria-valuemin="0" aria-valuemax="9" aria-valuenow="0"><span class="bar-fill"></span></div>
+      </div>
+    </div>
+
+    <div id="cardGrid" class="card-grid" role="group" aria-label="Namaz kartları"></div>
+
+    <div class="binbar">
+      <div id="matchFeedback" class="feedback" role="status" aria-live="polite"></div>
+      <div id="bins" class="bins waiting" role="group" aria-label="Namaz grupları"></div>
+      <button type="button" class="btn primary big match-next" id="matchNext" hidden>Bölümü Tamamla</button>
+    </div>
+  </section>
+
+  
+  <section id="screen-riddle" class="screen" aria-labelledby="riddleTitle" hidden>
+    <div class="sec-head">
+      <h2 id="riddleTitle" tabindex="-1">2. Bölüm: Bilmece</h2>
+      <div class="progress-row">
+        <span class="counter" id="riddleCounter">Soru 1 / 8</span>
+        <div class="bar" role="progressbar" id="riddleBar" aria-label="2. bölüm ilerlemesi"
+             aria-valuemin="0" aria-valuemax="8" aria-valuenow="0"><span class="bar-fill"></span></div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="q-panel">
+        <svg viewBox="0 0 72 72" aria-hidden="true">
+          <circle cx="36" cy="36" r="34" fill="#ccfbf1"/>
+          <path d="M18 22a8 8 0 0 1 8-8h20a8 8 0 0 1 8 8v16a8 8 0 0 1-8 8H34l-10 9v-9h-2a4 4 0 0 1-4-4z" fill="#0f766e"/>
+          <text x="36" y="38" text-anchor="middle" font-size="24" font-weight="900" fill="#fff" font-family="system-ui, sans-serif">?</text>
+        </svg>
+        <div>
+          <p class="q-kind">Bilmece</p>
+          <p class="q-text" id="riddleText"></p>
+        </div>
+      </div>
+      <div id="riddleOptions" class="options" role="group" aria-label="Cevap seçenekleri"></div>
+      <div id="riddleFeedback" class="feedback" role="status" aria-live="polite"></div>
+      <div class="actions"><button type="button" class="btn primary" id="riddleNext" hidden>Sonraki Soru</button></div>
+    </div>
+  </section>
+
+  
+  <section id="screen-tf" class="screen" aria-labelledby="tfTitle" hidden>
+    <div class="sec-head">
+      <h2 id="tfTitle" tabindex="-1">3. Bölüm: Doğru–Yanlış</h2>
+      <div class="progress-row">
+        <span class="counter" id="tfCounter">Soru 1 / 8</span>
+        <div class="bar" role="progressbar" id="tfBar" aria-label="3. bölüm ilerlemesi"
+             aria-valuemin="0" aria-valuemax="8" aria-valuenow="0"><span class="bar-fill"></span></div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="q-panel">
+        <svg viewBox="0 0 72 72" aria-hidden="true">
+          <circle cx="36" cy="36" r="34" fill="#e0e7ff"/>
+          <rect x="12" y="22" width="22" height="28" rx="6" fill="#166534"/>
+          <path d="M17 36l4 4 8-9" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          <rect x="38" y="22" width="22" height="28" rx="6" fill="#9a3412"/>
+          <path d="M44 30l10 12M54 30L44 42" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/>
+        </svg>
+        <div>
+          <p class="q-kind">Doğru mu, yanlış mı?</p>
+          <p class="q-text" id="tfText"></p>
+        </div>
+      </div>
+      <div class="options tf-buttons" role="group" aria-label="Doğru veya yanlış seç">
+        <button type="button" class="opt" id="tfTrue" data-val="true"><span aria-hidden="true">✓</span> Doğru<span class="opt-mark"></span></button>
+        <button type="button" class="opt" id="tfFalse" data-val="false"><span aria-hidden="true">✗</span> Yanlış<span class="opt-mark"></span></button>
+      </div>
+      <div id="tfFeedback" class="feedback" role="status" aria-live="polite"></div>
+      <div class="actions"><button type="button" class="btn primary" id="tfNext" hidden>Sonraki Soru</button></div>
+    </div>
+  </section>
+
+  
+  <section id="screen-find" class="screen" aria-labelledby="findTitle" hidden>
+    <div class="sec-head">
+      <h2 id="findTitle" tabindex="-1">4. Bölüm: Namaz Çeşitlerini Bul</h2>
+      <div id="findTask" class="find-task"></div>
+      <div class="progress-row">
+        <span class="counter" id="findCounter">Bulunan: 0 / 9</span>
+        <div class="bar" role="progressbar" id="findBar" aria-label="4. bölüm ilerlemesi"
+             aria-valuemin="0" aria-valuemax="9" aria-valuenow="0"><span class="bar-fill"></span></div>
+      </div>
+    </div>
+
+    <div id="findGrid" class="card-grid" role="group" aria-label="Namaz kartları"></div>
+
+    <div class="binbar">
+      <div id="findFeedback" class="feedback" role="status" aria-live="polite"></div>
+      <button type="button" class="btn primary big match-next" id="findNext" hidden>Sonraki Tur</button>
+    </div>
+  </section>
+
+
+  <section id="screen-pair" class="screen" aria-labelledby="pairTitle" hidden>
+    <div class="sec-head">
+      <h2 id="pairTitle" tabindex="-1">5. Bölüm: Kavram Eşleştirme</h2>
+      <p>Soldaki kelimeyi tut ve sağdaki anlamının üstüne sürükle. Telefonda kelimeye kısa bir an basılı tutup sürükle.</p>
+      <div class="progress-row">
+        <span class="counter" id="pairCounter">Eşleşen: 0 / 8</span>
+        <div class="bar" role="progressbar" id="pairBar" aria-label="5. bölüm ilerlemesi"
+             aria-valuemin="0" aria-valuemax="8" aria-valuenow="0"><span class="bar-fill"></span></div>
+      </div>
+    </div>
+
+    <div class="pair-cols">
+      <div class="pair-col" role="group" aria-labelledby="pairWordsH">
+        <h3 id="pairWordsH">Kelimeler</h3>
+        <div id="pairWords" class="pair-col"></div>
+      </div>
+      <div class="pair-col" role="group" aria-labelledby="pairMeansH">
+        <h3 id="pairMeansH">Anlamlar</h3>
+        <div id="pairMeans" class="pair-col"></div>
+      </div>
+    </div>
+
+    <div class="binbar">
+      <div id="pairFeedback" class="feedback" role="status" aria-live="polite"></div>
+      <button type="button" class="btn primary big match-next" id="pairNext" hidden>Bölümü Tamamla</button>
+    </div>
+  </section>
+
+
+  <section id="screen-mem" class="screen" aria-labelledby="memTitle" hidden>
+    <div class="sec-head">
+      <h2 id="memTitle" tabindex="-1">6. Bölüm: Hafıza Eşleştirme</h2>
+      <p>Kartları ikişer ikişer aç. Her namazı, onu anlatan ipucuyla eşleştir.</p>
+      <div class="progress-row">
+        <span class="counter" id="memCounter">Bulunan çift: 0 / 6</span>
+        <div class="bar" role="progressbar" id="memBar" aria-label="6. bölüm ilerlemesi"
+             aria-valuemin="0" aria-valuemax="6" aria-valuenow="0"><span class="bar-fill"></span></div>
+      </div>
+    </div>
+
+    <div id="memGrid" class="mem-grid" role="group" aria-label="Hafıza kartları"></div>
+
+    <div class="binbar">
+      <div id="memFeedback" class="feedback" role="status" aria-live="polite"></div>
+      <button type="button" class="btn primary big match-next" id="memNext" hidden>Sonucu Gör</button>
+    </div>
+  </section>
+
+
+  <section id="screen-between" class="screen" aria-labelledby="betweenTitle" hidden>
+    <div class="panel center">
+      <svg class="big-icon" viewBox="0 0 90 90" aria-hidden="true">
+        <circle cx="45" cy="45" r="42" fill="#dcfce7"/>
+        <circle cx="45" cy="45" r="30" fill="#166534"/>
+        <path d="M31 46l10 10 19-21" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <h2 id="betweenTitle" tabindex="-1"></h2>
+      <p id="betweenText" class="lead"></p>
+      <button type="button" class="btn primary big" id="betweenBtn"></button>
+    </div>
+  </section>
+
+  
+  <section id="screen-end" class="screen" aria-labelledby="endTitle" hidden>
+    <div class="panel center">
+      <svg class="big-icon" viewBox="0 0 90 90" aria-hidden="true">
+        <circle cx="45" cy="45" r="42" fill="#fef3c7"/>
+        <path d="M28 20h34v14a17 17 0 0 1-34 0z" fill="#d97706"/>
+        <path d="M28 24h-8a8 8 0 0 0 8 12M62 24h8a8 8 0 0 1-8 12" stroke="#d97706" stroke-width="4" fill="none"/>
+        <rect x="41" y="50" width="8" height="10" fill="#b45309"/>
+        <rect x="31" y="60" width="28" height="8" rx="3" fill="#92400e"/>
+      </svg>
+      <h2 id="endTitle" tabindex="-1">Oyun Tamamlandı!</h2>
+      <p class="final-score" id="finalScore"></p>
+      <div class="bar final-bar" role="progressbar" id="finalBar" aria-label="Toplam başarı"
+           aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span class="bar-fill"></span></div>
+      <p class="lead" id="finalMessage"></p>
+
+      <h3>Tamamlanan bölümler</h3>
+      <ul class="done-list" id="doneList"></ul>
+
+      <h3>Hatırlayalım</h3>
+      <div class="recap" id="recap"></div>
+
+      <button type="button" class="btn primary big" id="restartBtn">Yeniden Oyna</button>
+
+      <details class="teacher">
+        <summary>Öğretmen notu</summary>
+        <p>Oyundaki sınıflandırma, 5. sınıf ders kitabındaki anlatıma göre (Hanefi mezhebi esas alınarak) yapılmıştır.</p>
+        <p>Vitir namazı ile Ramazan ve Kurban Bayramı namazları Hanefi mezhebinde vacip kabul edilir. Diğer mezheplerde bu namazların hükmü farklı değerlendirilir; örneğin Şafii mezhebinde sünnet sayılır. Farz ile vacip arasındaki ayrım da Hanefi mezhebine özgüdür.</p>
+        <p>Ders kitabı sünnet namazları “sünnet / nafile” başlığı altında da ele alır; teheccüd namazı bu grupta gösterilmiştir. Cenaze namazı farz-ı kifâyedir.</p>
+        <p>Mezhebe göre değişen bu konular öğrencilere soru olarak yöneltilmemiştir. Ünite programına uygun olarak namazların kılınışı, rekât sayıları ve vakitleri ayrıntısına girilmemiştir.</p>
+      </details>
+    </div>
+  </section>
+
+</main>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ---------- İÇERİK ---------- */
+
+  var KAT_SIRA = ['farz', 'vacip', 'sunnet'];
+
+  var KATEGORILER = {
+    farz:   { ad: 'Farz',   tanim: 'Allah’ın kesin olarak emrettiği namazlar' },
+    vacip:  { ad: 'Vacip',  tanim: 'Farz kadar kesin olmasa da kılınması gereken namazlar' },
+    sunnet: { ad: 'Sünnet', tanim: 'Peygamberimizin kıldığı ve kılınmasını tavsiye ettiği namazlar' }
+  };
+
+  var KARTLAR = [
+    { id: 'bes-farz', ad: 'Beş vakit namazın farzları', kat: 'farz', etiket: 'Her gün, 5 vakit', gorsel: 'besFarz',
+      ipucu: 'Bu namazları Allah kesin olarak emretmiştir.',
+      aciklama: 'Beş vakit namazın farzları, farz namazlardır.' },
+    { id: 'cuma', ad: 'Cuma namazı', kat: 'farz', etiket: 'Haftada bir, cemaatle', gorsel: 'cuma',
+      ipucu: 'Haftada bir kılınan bu namazı Allah kesin olarak emretmiştir.',
+      aciklama: 'Cuma namazı farz bir namazdır.' },
+    { id: 'cenaze', ad: 'Cenaze namazı', kat: 'farz', etiket: 'Vefat eden Müslüman için', gorsel: 'cenaze',
+      ipucu: 'Vefat eden Müslüman için bu namazın kılınması kesin olarak emredilmiştir.',
+      aciklama: 'Cenaze namazı farz bir namazdır.' },
+    { id: 'vitir', ad: 'Vitir namazı', kat: 'vacip', etiket: 'Her gece, yatsıdan sonra', gorsel: 'vitir',
+      ipucu: 'Bu namaz farz kadar kesin değildir ama kılınması gerekir.',
+      aciklama: 'Vitir namazı vacip bir namazdır.' },
+    { id: 'ramazan-bayrami', ad: 'Ramazan Bayramı namazı', kat: 'vacip', etiket: 'Yılda bir, bayramda', gorsel: 'ramazanBayrami',
+      ipucu: 'Bayram namazları farz kadar kesin değildir ama kılınması gerekir.',
+      aciklama: 'Ramazan Bayramı namazı vacip bir namazdır.' },
+    { id: 'kurban-bayrami', ad: 'Kurban Bayramı namazı', kat: 'vacip', etiket: 'Yılda bir, bayramda', gorsel: 'kurbanBayrami',
+      ipucu: 'Bayram namazları farz kadar kesin değildir ama kılınması gerekir.',
+      aciklama: 'Kurban Bayramı namazı vacip bir namazdır.' },
+    { id: 'bes-sunnet', ad: 'Beş vakit namazın sünnetleri', kat: 'sunnet', etiket: 'Farzlardan önce veya sonra', gorsel: 'besSunnet',
+      ipucu: 'Peygamberimiz bu namazları kılmış ve kılınmasını tavsiye etmiştir.',
+      aciklama: 'Beş vakit namazın sünnetleri, sünnet namazlardır.' },
+    { id: 'teravih', ad: 'Teravih namazı', kat: 'sunnet', etiket: 'Ramazan ayında', gorsel: 'teravih',
+      ipucu: 'Ramazan ayına özgü bu namazı Peygamberimiz kılmış ve tavsiye etmiştir.',
+      aciklama: 'Teravih namazı sünnet bir namazdır.' },
+    { id: 'teheccud', ad: 'Teheccüd namazı', kat: 'sunnet', etiket: 'Gece, uykudan kalkınca', gorsel: 'teheccud',
+      ipucu: 'Peygamberimiz gece uykudan kalkıp bu namazı kılardı.',
+      aciklama: 'Teheccüd namazı sünnet bir namazdır.' }
+  ];
+
+  var BILMECELER = [
+    { ipucu: 'Allah bizi kesin olarak emretmiştir. Beş vakit namazın farzları da bizim grubumuzdadır. Hükmümüz nedir?',
+      secenekler: ['Farz', 'Vacip', 'Sünnet'], dogru: 'Farz', kategoriSorusu: true,
+      aciklama: 'Allah’ın kesin olarak emrettiği namazlar farzdır. Beş vakit namazın farzları, cuma ve cenaze namazı bu gruptadır.' },
+    { ipucu: 'Haftada bir, cuma günü camide cemaatle kılınırım. Benden önce hutbe okunur. Ben hangi namazım?',
+      secenekler: ['Cuma namazı', 'Teravih namazı', 'Vitir namazı', 'Teheccüd namazı'], dogru: 'Cuma namazı',
+      aciklama: 'Cuma namazı haftada bir kılınan farz bir namazdır.' },
+    { ipucu: 'Yatsı namazından sonra kılınırım. Farz kadar kesin değilim ama kılınmam gerekir. Ben hangi namazım?',
+      secenekler: ['Vitir namazı', 'Teravih namazı', 'Cenaze namazı', 'Cuma namazı'], dogru: 'Vitir namazı',
+      aciklama: 'Vitir namazı vacip bir namazdır.' },
+    { ipucu: 'Farz kadar kesin değiliz ama kılınmamız gerekir. Hükmümüz nedir?',
+      secenekler: ['Farz', 'Vacip', 'Sünnet'], dogru: 'Vacip', kategoriSorusu: true,
+      aciklama: 'Vacip namazlar, farz kadar kesin olmasa da kılınması gereken namazlardır. Vitir namazı ile bayram namazları vaciptir.' },
+    { ipucu: 'Yalnızca Ramazan ayında, yatsı namazından sonra kılınırım. Peygamberimiz de beni kılmıştır. Ben hangi namazım?',
+      secenekler: ['Teravih namazı', 'Vitir namazı', 'Cuma namazı', 'Kurban Bayramı namazı'], dogru: 'Teravih namazı',
+      aciklama: 'Teravih namazı, Ramazan ayına özgü sünnet bir namazdır.' },
+    { ipucu: 'Yılda yalnızca iki kez cemaatle kılınırız. O günlerde büyükler ziyaret edilir, sevinç paylaşılır. Biz hangi namazlarız?',
+      secenekler: ['Bayram namazları', 'Cuma namazı', 'Teravih namazı', 'Teheccüd namazı'], dogru: 'Bayram namazları',
+      aciklama: 'Ramazan Bayramı ve Kurban Bayramı namazları vacip namazlardır.' },
+    { ipucu: 'Vefat eden bir Müslüman için kılınırım; onun için dua edilir. Hükmüm farzdır. Ben hangi namazım?',
+      secenekler: ['Cenaze namazı', 'Teheccüd namazı', 'Vitir namazı', 'Cuma namazı'], dogru: 'Cenaze namazı',
+      aciklama: 'Cenaze namazı farz bir namazdır.' },
+    { ipucu: 'Peygamberimizin kıldığı ve kılınmasını tavsiye ettiği namazlarız. Teravih ve teheccüd namazları da bu gruptadır. Hükmümüz nedir?',
+      secenekler: ['Farz', 'Vacip', 'Sünnet'], dogru: 'Sünnet', kategoriSorusu: true,
+      aciklama: 'Peygamberimizin kıldığı ve tavsiye ettiği namazlar sünnettir. Beş vakit namazın sünnetleri de bu gruptadır.' }
+  ];
+
+  var DY_SORULARI = [
+    { ifade: 'Farz namazlar, Allah’ın kesin olarak emrettiği namazlardır.', dogru: true,
+      aciklama: 'Beş vakit namazın farzları, cuma ve cenaze namazı farz namazlardır.' },
+    { ifade: 'Cuma namazı vacip bir namazdır.', dogru: false,
+      aciklama: 'Cuma namazı farz bir namazdır.' },
+    { ifade: 'Vitir namazı vacip bir namazdır.', dogru: true,
+      aciklama: 'Vitir namazı farz kadar kesin değildir ama kılınması gerekir; bu yüzden vaciptir.' },
+    { ifade: 'Teravih namazı farz bir namazdır.', dogru: false,
+      aciklama: 'Teravih namazı, Ramazan ayında kılınan sünnet bir namazdır.' },
+    { ifade: 'Sünnet namazlar, Peygamberimizin kıldığı ve kılınmasını tavsiye ettiği namazlardır.', dogru: true,
+      aciklama: 'Beş vakit namazın sünnetleri, teravih ve teheccüd namazı sünnet namazlardandır.' },
+    { ifade: 'Ramazan Bayramı ve Kurban Bayramı namazları vacip namazlardır.', dogru: true,
+      aciklama: 'İki bayram namazı da vacip namazlar grubundadır.' },
+    { ifade: 'Cenaze namazı sünnet bir namazdır.', dogru: false,
+      aciklama: 'Cenaze namazı farz bir namazdır.' },
+    { ifade: 'Beş vakit namazın sünnetleri de farz namazlar grubundadır.', dogru: false,
+      aciklama: 'Beş vakit namazın farzları farz, sünnetleri ise sünnet namazlar grubundadır.' }
+  ];
+
+  /* 5. Bölüm havuzu: her oyunda KAVRAM_SAYI tanesi rastgele gelir. */
+  var KAVRAMLAR = [
+    { k: 'Namaz',    a: 'Tekbirle başlayıp selamla biten, belirli hareket ve sözlerden oluşan ibadet' },
+    { k: 'Abdest',   a: 'Namazdan önce belirli organları yıkayarak yapılan temizlik' },
+    { k: 'Gusül',    a: 'Bütün vücudun yıkanmasıyla yapılan temizlik (boy abdesti)' },
+    { k: 'Teyemmüm', a: 'Su bulunamadığında ya da kullanılamadığında temiz toprakla yapılan temizlik' },
+    { k: 'Farz',     a: 'Allah’ın kesin olarak emrettiği' },
+    { k: 'Vacip',    a: 'Farz kadar kesin olmasa da yapılması gereken' },
+    { k: 'Nafile',   a: 'Farz ve vacip dışında, gönüllü olarak kılınan namaz' },
+    { k: 'Kıble',    a: 'Namaz kılarken yönelinen Kâbe’nin yönü' },
+    { k: 'Niyet',    a: 'Hangi namazı kılacağını kalben bilmek ve istemek' },
+    { k: 'Tekbir',   a: '“Allahu ekber” demek; namaz bununla başlar' },
+    { k: 'Selam',    a: 'Başı önce sağa sonra sola çevirerek namazı bitirmek' },
+    { k: 'Vakit',    a: 'Bir namazın kılınması gereken belirli zaman' },
+    { k: 'Cemaat',   a: 'Bir imamın arkasında topluca namaz kılan kişiler' },
+    { k: 'İmam',     a: 'Namazda cemaate önderlik eden kişi' },
+    { k: 'Ezan',     a: 'Namaz vaktinin girdiğini duyurmak için okunan çağrı' },
+    { k: 'Rekât',    a: 'Namazın kıyam, kıraat, rükû ve iki secdeden oluşan her bir bölümü' },
+    { k: 'Rükû',     a: 'Namazda elleri dizlere koyarak öne eğilmek' },
+    { k: 'Secde',    a: 'Namazda alnı, burnu ve avuçları yere koyarak kapanmak' }
+  ];
+  var KAVRAM_SAYI = 8;
+
+  /* 6. Bölüm havuzu: her oyunda HAFIZA_SAYI çift rastgele gelir. */
+  var HAFIZA = [
+    { ad: 'Sabah namazı',    ipucu: 'Gün ağarırken, güneş doğmadan önce kılınır' },
+    { ad: 'Öğle namazı',     ipucu: 'Güneş en yüksek noktayı geçince kılınır' },
+    { ad: 'İkindi namazı',   ipucu: 'Öğleden sonra, güneş batmadan önce kılınır' },
+    { ad: 'Akşam namazı',    ipucu: 'Güneş battıktan hemen sonra kılınır' },
+    { ad: 'Yatsı namazı',    ipucu: 'Hava tamamen karardıktan sonra kılınır' },
+    { ad: 'Cuma namazı',     ipucu: 'Haftada bir, hutbeden sonra cemaatle kılınır' },
+    { ad: 'Cenaze namazı',   ipucu: 'Vefat eden bir Müslüman için kılınır' },
+    { ad: 'Vitir namazı',    ipucu: 'Yatsıdan sonra kılınan vacip namaz' },
+    { ad: 'Teravih namazı',  ipucu: 'Yalnızca Ramazan gecelerinde kılınır' },
+    { ad: 'Teheccüd namazı', ipucu: 'Gece uykudan kalkınca kılınır' },
+    { ad: 'Bayram namazı',   ipucu: 'Yılda iki kez, bayram sabahı kılınır' }
+  ];
+  var HAFIZA_SAYI = 6;
+
+  var PUAN_TAM = 10;
+  var PUAN_YARIM = 5;
+
+  var BOLUMLER = [
+    { key: 'eslestirme', ad: 'Görsel Eşleştirme', no: 1, max: KARTLAR.length * PUAN_TAM },
+    { key: 'bilmece',    ad: 'Bilmece',           no: 2, max: BILMECELER.length * PUAN_TAM },
+    { key: 'dy',         ad: 'Doğru–Yanlış',      no: 3, max: DY_SORULARI.length * PUAN_TAM },
+    { key: 'bul',        ad: 'Namaz Çeşitlerini Bul', no: 4, max: KARTLAR.length * PUAN_TAM },
+    { key: 'kavram',     ad: 'Kavram Eşleştirme', no: 5, max: KAVRAM_SAYI * PUAN_TAM },
+    { key: 'hafiza',     ad: 'Hafıza Eşleştirme', no: 6, max: HAFIZA_SAYI * PUAN_TAM }
+  ];
+  var TOPLAM_MAX = BOLUMLER.reduce(function (t, b) { return t + b.max; }, 0);
+
+  var DOGRU_MESAJ = ['Harika!', 'Çok güzel!', 'Doğru bildin!', 'Aferin!'];
+  var YANLIS_MESAJ = ['Bu sefer olmadı, sorun değil.', 'Yaklaştın, birlikte bakalım.', 'Önemli değil, şimdi öğrendin.'];
+
+  /* ---------- GÖRSELLER (inline SVG) ---------- */
+
+  function kategoriIkonu(kat) {
+    var renk = { farz: '#1e40af', vacip: '#92400e', sunnet: '#9f1239' }[kat];
+    var harf = { farz: 'F', vacip: 'V', sunnet: 'S' }[kat];
+    var sekil = {
+      farz: '<rect x="3" y="3" width="34" height="34" rx="7" fill="' + renk + '"/>',
+      vacip: '<path d="M20 2 L38 36 H2 Z" fill="' + renk + '"/>',
+      sunnet: '<circle cx="20" cy="20" r="18" fill="' + renk + '"/>'
+    }[kat];
+    var y = kat === 'vacip' ? 33 : 27;
+    return '<svg viewBox="0 0 40 40" aria-hidden="true" focusable="false">' + sekil +
+      '<text x="20" y="' + y + '" text-anchor="middle" font-size="' + (kat === 'vacip' ? 17 : 18) +
+      '" font-weight="800" fill="#fff" font-family="system-ui, sans-serif">' + harf + '</text></svg>';
+  }
+
+  function cami(x, y, s, renk) {
+    return '<g transform="translate(' + x + ' ' + y + ') scale(' + s + ')" fill="' + renk + '">' +
+      '<rect x="0" y="-22" width="40" height="22" rx="2"/>' +
+      '<path d="M6 -22 a14 14 0 0 1 28 0 z"/>' +
+      '<rect x="19" y="-41" width="2" height="6"/>' +
+      '<rect x="45" y="-50" width="6" height="50" rx="1"/>' +
+      '<path d="M44 -50 L48 -61 L52 -50 Z"/>' +
+      '<rect x="43" y="-38" width="10" height="3" rx="1"/>' +
+      '</g>';
+  }
+
+  function hilal(cx, cy, r, renk, arka) {
+    return '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="' + renk + '"/>' +
+      '<circle cx="' + (cx + r * 0.45) + '" cy="' + (cy - r * 0.2) + '" r="' + (r * 0.85) + '" fill="' + arka + '"/>';
+  }
+
+  function yildizlar(noktalar) {
+    return noktalar.map(function (p) {
+      return '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="' + (p[2] || 1.6) + '" fill="#fde68a"/>';
+    }).join('');
+  }
+
+  function insan(x, y, renk) {
+    return '<g fill="' + renk + '"><circle cx="' + x + '" cy="' + (y - 20) + '" r="5"/>' +
+      '<rect x="' + (x - 6) + '" y="' + (y - 14) + '" width="12" height="14" rx="5"/></g>';
+  }
+
+  var SVG_BAS = '<svg viewBox="0 0 160 100" aria-hidden="true" focusable="false">';
+  var BES_NOKTA = [[22, 72, '#fb923c'], [50, 40, '#facc15'], [80, 28, '#f59e0b'], [110, 40, '#f97316'], [138, 72, '#6366f1']];
+
+  var GORSELLER = {
+    besFarz: SVG_BAS +
+      '<rect width="160" height="100" fill="#eff6ff"/>' +
+      '<path d="M14 80 Q80 -10 146 80" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="4 4" fill="none"/>' +
+      BES_NOKTA.map(function (n) { return '<circle cx="' + n[0] + '" cy="' + n[1] + '" r="10" fill="' + n[2] + '"/>'; }).join('') +
+      '<rect y="84" width="160" height="16" fill="#cbd5e1"/>' +
+      '<text x="80" y="66" text-anchor="middle" font-size="22" font-weight="900" fill="#334155" font-family="system-ui, sans-serif">5</text>' +
+      '</svg>',
+
+    besSunnet: SVG_BAS +
+      '<rect width="160" height="100" fill="#fff1f2"/>' +
+      '<path d="M14 80 Q80 -10 146 80" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="4 4" fill="none"/>' +
+      BES_NOKTA.map(function (n) {
+        return '<circle cx="' + n[0] + '" cy="' + n[1] + '" r="9" fill="none" stroke="' + n[2] + '" stroke-width="3"/>' +
+               '<circle cx="' + (n[0] - 13) + '" cy="' + (n[1] + 4) + '" r="4" fill="' + n[2] + '"/>';
+      }).join('') +
+      '<rect y="84" width="160" height="16" fill="#cbd5e1"/>' +
+      '<text x="80" y="66" text-anchor="middle" font-size="22" font-weight="900" fill="#334155" font-family="system-ui, sans-serif">5</text>' +
+      '</svg>',
+
+    cuma: SVG_BAS +
+      '<rect width="160" height="100" fill="#ecfdf5"/>' +
+      '<rect y="84" width="160" height="16" fill="#a7f3d0"/>' +
+      cami(18, 84, 1.25, '#047857') +
+      '<g transform="translate(102 18)">' +
+        '<rect width="46" height="52" rx="6" fill="#fff" stroke="#047857" stroke-width="2"/>' +
+        '<rect width="46" height="14" rx="6" fill="#047857"/>' +
+        '<rect x="10" y="-5" width="4" height="10" rx="2" fill="#334155"/><rect x="32" y="-5" width="4" height="10" rx="2" fill="#334155"/>' +
+        '<text x="23" y="37" text-anchor="middle" font-size="12" font-weight="900" fill="#065f46" font-family="system-ui, sans-serif">CUMA</text>' +
+        '<text x="23" y="48" text-anchor="middle" font-size="8" fill="#334155" font-family="system-ui, sans-serif">haftada 1</text>' +
+      '</g>' +
+      '</svg>',
+
+    cenaze: SVG_BAS +
+      '<rect width="160" height="100" fill="#f0fdf4"/>' +
+      '<rect y="84" width="160" height="16" fill="#bbf7d0"/>' +
+      cami(92, 66, 0.9, '#94a3b8') +
+      '<rect x="12" y="60" width="46" height="14" rx="4" fill="#166534"/>' +
+      '<rect x="16" y="74" width="38" height="10" rx="2" fill="#78716c"/>' +
+      insan(76, 84, '#334155') + insan(96, 84, '#334155') + insan(116, 84, '#334155') + insan(136, 84, '#334155') +
+      '</svg>',
+
+    vitir: SVG_BAS +
+      '<rect width="160" height="100" fill="#1e3a8a"/>' +
+      hilal(124, 26, 13, '#fde68a', '#1e3a8a') +
+      yildizlar([[20, 18], [44, 30, 1.3], [70, 14], [94, 34, 1.2], [148, 52, 1.3], [30, 50, 1.2]]) +
+      '<rect y="84" width="160" height="16" fill="#172554"/>' +
+      cami(30, 84, 1.25, '#0f172a') +
+      '<g transform="translate(108 58)"><rect width="40" height="20" rx="10" fill="#fde68a"/>' +
+      '<text x="20" y="14" text-anchor="middle" font-size="9" font-weight="800" fill="#1e3a8a" font-family="system-ui, sans-serif">yatsı +</text></g>' +
+      '</svg>',
+
+    ramazanBayrami: SVG_BAS +
+      '<rect width="160" height="100" fill="#fffbeb"/>' +
+      '<circle cx="132" cy="24" r="12" fill="#fbbf24"/>' +
+      '<rect y="84" width="160" height="16" fill="#fde68a"/>' +
+      cami(88, 84, 0.95, '#b45309') +
+      '<g transform="translate(14 46)">' +
+        '<path d="M0 10 L8 4 L8 16 Z M36 10 L28 4 L28 16 Z" fill="#db2777"/><ellipse cx="18" cy="10" rx="11" ry="8" fill="#ec4899"/>' +
+        '<path d="M14 34 L22 28 L22 40 Z M50 34 L42 28 L42 40 Z" fill="#0d9488"/><ellipse cx="32" cy="34" rx="11" ry="8" fill="#14b8a6"/>' +
+      '</g>' +
+      '<g transform="translate(46 16)">' + hilal(10, 10, 9, '#d97706', '#fffbeb') + '</g>' +
+      '</svg>',
+
+    kurbanBayrami: SVG_BAS +
+      '<rect width="160" height="100" fill="#fff7ed"/>' +
+      '<circle cx="134" cy="22" r="11" fill="#fbbf24"/>' +
+      '<rect y="84" width="160" height="16" fill="#fed7aa"/>' +
+      cami(96, 84, 0.85, '#c2410c') +
+      '<g transform="translate(14 44)">' +
+        '<rect x="12" y="26" width="4" height="14" fill="#44403c"/><rect x="34" y="26" width="4" height="14" fill="#44403c"/>' +
+        '<g fill="#fff" stroke="#a8a29e" stroke-width="1.5">' +
+          '<circle cx="14" cy="20" r="9"/><circle cx="26" cy="16" r="10"/><circle cx="38" cy="20" r="9"/><circle cx="26" cy="26" r="9"/>' +
+        '</g>' +
+        '<ellipse cx="50" cy="18" rx="7" ry="9" fill="#57534e"/>' +
+        '<path d="M46 11 q-6 -8 2 -10 q6 2 2 7" stroke="#a16207" stroke-width="3" fill="none"/>' +
+        '<circle cx="52" cy="17" r="1.4" fill="#fff"/>' +
+      '</g>' +
+      '</svg>',
+
+    teravih: SVG_BAS +
+      '<rect width="160" height="100" fill="#3b0764"/>' +
+      yildizlar([[16, 16], [40, 10, 1.2], [140, 14], [150, 40, 1.2]]) +
+      hilal(22, 40, 9, '#fde68a', '#3b0764') +
+      '<rect y="84" width="160" height="16" fill="#2e1065"/>' +
+      '<g fill="#1e1b4b">' +
+        '<rect x="44" y="20" width="7" height="64" rx="1"/><path d="M43 20 L47.5 8 L52 20 Z"/>' +
+        '<rect x="129" y="20" width="7" height="64" rx="1"/><path d="M128 20 L132.5 8 L137 20 Z"/>' +
+        '<rect x="62" y="58" width="56" height="26" rx="2"/><path d="M68 58 a22 22 0 0 1 44 0 z"/>' +
+      '</g>' +
+      '<path d="M51 30 Q90 46 129 30" stroke="#fde68a" stroke-width="1" fill="none" opacity=".6"/>' +
+      [56, 66, 76, 86, 96, 106, 116, 124].map(function (x) {
+        var t = (x - 51) / 78; var y = 30 + 16 * 4 * t * (1 - t) * 0.5 + 2;
+        return '<circle cx="' + x + '" cy="' + y.toFixed(1) + '" r="2" fill="#fde68a"/>';
+      }).join('') +
+      '</svg>',
+
+    teheccud: SVG_BAS +
+      '<rect width="160" height="100" fill="#0f172a"/>' +
+      yildizlar([[18, 14], [40, 30, 1.3], [62, 12], [150, 18, 1.3], [140, 50, 1.2]]) +
+      hilal(118, 26, 12, '#e2e8f0', '#0f172a') +
+      '<g transform="translate(30 38)">' +
+        '<circle cx="8" cy="6" r="7" fill="#f59e0b"/><circle cx="44" cy="6" r="7" fill="#f59e0b"/>' +
+        '<circle cx="26" cy="28" r="22" fill="#fbbf24"/><circle cx="26" cy="28" r="17" fill="#fffbeb"/>' +
+        '<path d="M26 28 V16 M26 28 L34 33" stroke="#0f172a" stroke-width="3" stroke-linecap="round"/>' +
+        '<path d="M12 50 L8 56 M40 50 L44 56" stroke="#f59e0b" stroke-width="3" stroke-linecap="round"/>' +
+      '</g>' +
+      '<rect y="86" width="160" height="14" fill="#1e293b"/>' +
+      '</svg>'
+  };
+
+  /* ---------- DURUM ---------- */
+
+  var durum;
+
+  function yeniDurum() {
+    return {
+      puan: 0,
+      bolumPuan: { eslestirme: 0, bilmece: 0, dy: 0, bul: 0, kavram: 0, hafiza: 0 },
+      tamamlanan: [],
+      verilenPuanlar: {},
+      es: { eslesen: {}, deneme: {}, secili: null },
+      bil: { i: 0, cevaplandi: false },
+      dy: { i: 0, cevaplandi: false },
+      bul: yeniBulDurumu()
+    };
+  }
+
+  function yeniBulDurumu() {
+    return { tur: 0, bulunan: {}, hata: 0, toplam: 0 };
+  }
+
+  /* ---------- YARDIMCILAR ---------- */
+
+  function $(id) { return document.getElementById(id); }
+
+  function karistir(dizi) {
+    var a = dizi.slice();
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+
+  function rastgele(dizi) { return dizi[Math.floor(Math.random() * dizi.length)]; }
+
+  function kartBul(id) {
+    for (var i = 0; i < KARTLAR.length; i++) { if (KARTLAR[i].id === id) return KARTLAR[i]; }
+    return null;
+  }
+
+  function bolumBul(key) {
+    for (var i = 0; i < BOLUMLER.length; i++) { if (BOLUMLER[i].key === key) return BOLUMLER[i]; }
+    return null;
+  }
+
+  function katAnahtari(ad) {
+    for (var i = 0; i < KAT_SIRA.length; i++) { if (KATEGORILER[KAT_SIRA[i]].ad === ad) return KAT_SIRA[i]; }
+    return null;
+  }
+
+  /* Puan yalnızca bir kez verilir: her soru/kart için tek anahtar tutulur. */
+  function puanVer(bolum, anahtar, miktar) {
+    var k = bolum + ':' + anahtar;
+    if (durum.verilenPuanlar[k]) return 0;
+    durum.verilenPuanlar[k] = true;
+    durum.puan += miktar;
+    durum.bolumPuan[bolum] += miktar;
+    puanGoster();
+    return miktar;
+  }
+
+  function puanGoster() { $('scoreValue').textContent = durum.puan; }
+
+  function ilerlemeAyarla(barId, deger, max) {
+    var bar = $(barId);
+    bar.setAttribute('aria-valuemax', String(max));
+    bar.setAttribute('aria-valuenow', String(deger));
+    bar.firstElementChild.style.width = (max ? Math.round(deger / max * 100) : 0) + '%';
+  }
+
+  function geriBildirim(id, tur, baslik, aciklama) {
+    var el = $(id);
+    el.className = 'feedback' + (tur ? ' ' + tur : '');
+    el.textContent = '';
+    if (!baslik) return;
+    var ikon = tur === 'ok' ? '✓ ' : (tur === 'warn' ? '↻ ' : 'ℹ ');
+    var b = document.createElement('span');
+    b.textContent = ikon + baslik;
+    el.appendChild(b);
+    if (aciklama) {
+      var a = document.createElement('span');
+      a.className = 'exp';
+      a.textContent = aciklama;
+      el.appendChild(a);
+    }
+  }
+
+  function ekranGoster(id, etiket, odakId) {
+    var ekranlar = document.querySelectorAll('.screen');
+    for (var i = 0; i < ekranlar.length; i++) ekranlar[i].hidden = (ekranlar[i].id !== id);
+    $('sectionLabel').textContent = etiket;
+    window.scrollTo(0, 0);
+    var odak = $(odakId);
+    if (odak) odak.focus({ preventScroll: true });
+  }
+
+  /* ---------- SÜRÜKLE-BIRAK (fare, dokunmatik ekran, akıllı tahta) ----------
+     Fareyle hemen sürüklenir. Dokunmatikte kısa basılı tutunca sürükleme başlar;
+     basılı tutmadan kaydırırsa sayfa normal kaydırılır. Kısa dokunuş/tıklama eskisi gibi seçer. */
+
+  var SURUKLE_ESIK = 8;
+  var DOKUNMA_BEKLE = 170;
+
+  function surukle(el, ayar) {
+    var s = null;
+
+    function hedefBul(x, y) {
+      var adaylar = ayar.hedefler();
+      for (var i = 0; i < adaylar.length; i++) {
+        var r = adaylar[i].getBoundingClientRect();
+        if (x >= r.left && x <= r.right && y >= r.top && y <= r.bottom) return adaylar[i];
+      }
+      return null;
+    }
+
+    function tasi() {
+      var g = s.hayalet;
+      /* Etiket parmağın/imlecin biraz üstünde durur, ekranın dışına taşmaz. */
+      var gx = Math.max(6, Math.min(s.x - g.offsetWidth / 2, document.documentElement.clientWidth - g.offsetWidth - 6));
+      var gy = Math.max(4, s.y - g.offsetHeight - 18);
+      g.style.transform = 'translate(' + Math.round(gx) + 'px,' + Math.round(gy) + 'px)';
+      var h = hedefBul(s.x, s.y);
+      if (h !== s.hedef) {
+        if (s.hedef) s.hedef.classList.remove('drop-hover');
+        if (h) h.classList.add('drop-hover');
+        s.hedef = h;
+      }
+    }
+
+    function basla() {
+      s.basladi = true;
+      clearTimeout(s.zaman);
+      try { el.setPointerCapture(s.id); } catch (_) {}
+      var g = document.createElement('div');
+      g.className = 'drag-ghost';
+      g.setAttribute('aria-hidden', 'true');
+      g.textContent = ayar.etiket;
+      document.body.appendChild(g);
+      s.hayalet = g;
+      el.classList.remove('hold');
+      el.classList.add('dragging');
+      document.body.classList.add('drag-on');
+      if (ayar.basla) ayar.basla();
+      s.kaydir = setInterval(function () {
+        var dy = 0;
+        if (s.y < 70) dy = -14;
+        else if (ayar.asagiKaydir) {
+          var alt = document.querySelector('.screen:not([hidden]) .binbar');
+          var sinir = window.innerHeight - (alt ? alt.offsetHeight : 0) - 50;
+          if (s.y > sinir) dy = 14;
+        }
+        if (dy) { window.scrollBy(0, dy); tasi(); }
+      }, 30);
+    }
+
+    function bitir(birakildi) {
+      if (!s) return;
+      var o = s;
+      s = null;
+      clearTimeout(o.zaman);
+      clearInterval(o.kaydir);
+      el.classList.remove('hold', 'dragging');
+      if (o.kaydiriyor) { tikYut(); return; }
+      if (!o.basladi) return;
+      document.body.classList.remove('drag-on');
+      if (o.hayalet) o.hayalet.remove();
+      if (o.hedef) o.hedef.classList.remove('drop-hover');
+      tikYut();
+      if (birakildi && o.hedef) ayar.birak(o.hedef);
+      else if (ayar.bitti) ayar.bitti();
+    }
+
+    /* Sürükleme ya da kaydırma sonunda gelen tıklama, seçimi bozmasın. */
+    function tikYut() {
+      el.dataset.surukleTik = '1';
+      setTimeout(function () { delete el.dataset.surukleTik; }, 400);
+    }
+
+    el.addEventListener('pointerdown', function (e) {
+      if (el.disabled || (e.button !== undefined && e.button > 0)) return;
+      s = { id: e.pointerId, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, sonY: e.clientY,
+            hazir: e.pointerType !== 'touch', basladi: false, kaydiriyor: false,
+            zaman: null, hedef: null, hayalet: null, kaydir: null };
+      /* Hızlı çekişte ilk hareket kartın dışına çıksa da olaylar karta gelsin. */
+      try { el.setPointerCapture(e.pointerId); } catch (_) {}
+      if (!s.hazir) {
+        s.zaman = setTimeout(function () { if (s) { s.hazir = true; el.classList.add('hold'); } }, DOKUNMA_BEKLE);
+      }
+    });
+    el.addEventListener('pointermove', function (e) {
+      if (!s || e.pointerId !== s.id) return;
+      s.x = e.clientX;
+      s.y = e.clientY;
+      if (s.kaydiriyor) {
+        /* Basılı tutmadan parmakla kaydırma: sayfayı biz kaydırırız. */
+        window.scrollBy(0, s.sonY - s.y);
+        s.sonY = s.y;
+        return;
+      }
+      if (!s.basladi) {
+        if (Math.abs(s.x - s.x0) + Math.abs(s.y - s.y0) < SURUKLE_ESIK) return;
+        if (!s.hazir) {
+          clearTimeout(s.zaman);
+          s.kaydiriyor = true;
+          window.scrollBy(0, s.sonY - s.y);
+          s.sonY = s.y;
+          return;
+        }
+        basla();
+      }
+      e.preventDefault();
+      tasi();
+    });
+    el.addEventListener('pointerup', function (e) { if (s && e.pointerId === s.id) bitir(true); });
+    el.addEventListener('pointercancel', function (e) { if (s && e.pointerId === s.id) bitir(false); });
+    /* Yalnızca kartın kendisi yakalamayı kaybederse iptal et (içindeki resim/yazı değil). */
+    el.addEventListener('lostpointercapture', function (e) { if (e.target === el && s && s.basladi) bitir(false); });
+    /* Basılı tutma tamamlandıysa parmak hareketi sayfayı kaydırmasın, kartı taşısın. */
+    el.addEventListener('touchmove', function (e) { if (s && s.hazir) e.preventDefault(); }, { passive: false });
+    el.addEventListener('contextmenu', function (e) { if (s) e.preventDefault(); });
+    el.addEventListener('click', function (e) {
+      if (el.dataset.surukleTik) { e.stopImmediatePropagation(); e.preventDefault(); }
+    });
+  }
+
+  /* ---------- AÇILIŞ ---------- */
+
+  function aciklamaKutulariniKur() {
+    var html = KAT_SIRA.map(function (k) {
+      return '<div class="legend-item cat-' + k + '">' + kategoriIkonu(k) +
+        '<div><b>' + KATEGORILER[k].ad + '</b><span>' + KATEGORILER[k].tanim + '</span></div></div>';
+    }).join('');
+    $('legend').innerHTML = html;
+  }
+
+  function oyunuBaslat() {
+    bolumeBasla('eslestirme');
+  }
+
+  function atlamaListesiKur() {
+    var kap = $('jumpList');
+    kap.innerHTML = '';
+    BOLUMLER.forEach(function (b) {
+      var d = document.createElement('button');
+      d.type = 'button';
+      d.className = 'btn';
+      d.textContent = b.no + '. ' + b.ad;
+      d.addEventListener('click', function () { bolumeBasla(b.key); });
+      kap.appendChild(d);
+    });
+  }
+
+  function bolumEtiketi(key) {
+    var b = bolumBul(key);
+    return 'Bölüm ' + b.no + ' / ' + BOLUMLER.length + ' · ' + b.ad;
+  }
+
+  /* ---------- 1. BÖLÜM: GÖRSEL EŞLEŞTİRME ---------- */
+
+  function eslestirmeKur() {
+    var grid = $('cardGrid');
+    grid.innerHTML = '';
+    karistir(KARTLAR).forEach(function (k) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'ncard';
+      b.id = 'kart-' + k.id;
+      b.setAttribute('aria-pressed', 'false');
+      b.innerHTML =
+        '<span class="ncard-art">' + GORSELLER[k.gorsel] + '</span>' +
+        '<span class="ncard-name">' + k.ad + '</span>' +
+        '<span class="ncard-tag">' + k.etiket + '</span>' +
+        '<span class="ncard-badge"></span>';
+      surukle(b, {
+        etiket: k.ad,
+        hedefler: function () { return document.querySelectorAll('#bins .bin'); },
+        basla: function () { var bs = $('bins'); bs.classList.add('ready'); bs.classList.remove('waiting'); },
+        bitti: eslestirmeIlerlemesi,
+        birak: function (hedef) {
+          var onceki = durum.es.secili;
+          if (onceki && onceki !== k.id) $('kart-' + onceki).setAttribute('aria-pressed', 'false');
+          durum.es.secili = k.id;
+          b.setAttribute('aria-pressed', 'true');
+          grubaYerlestir(hedef.id.replace('grup-', ''));
+        }
+      });
+      b.addEventListener('click', function () { kartSec(k.id); });
+      grid.appendChild(b);
+    });
+
+    var bins = $('bins');
+    bins.innerHTML = '';
+    KAT_SIRA.forEach(function (kat) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'bin cat-' + kat;
+      b.id = 'grup-' + kat;
+      b.innerHTML = kategoriIkonu(kat) +
+        '<span class="bin-name">' + KATEGORILER[kat].ad + '</span>' +
+        '<span class="bin-count" id="sayac-' + kat + '"></span>' +
+        '<span class="bin-def">' + KATEGORILER[kat].tanim + '</span>' +
+        '<span class="bin-items" id="liste-' + kat + '"></span>';
+      b.addEventListener('click', function () { grubaYerlestir(kat); });
+      bins.appendChild(b);
+    });
+
+    $('matchNext').hidden = true;
+    geriBildirim('matchFeedback', '', 'Bir kartı tut ve doğru gruba sürükle.');
+    eslestirmeIlerlemesi();
+  }
+
+  function grupKapasitesi(kat) {
+    return KARTLAR.filter(function (k) { return k.kat === kat; }).length;
+  }
+
+  function eslestirmeIlerlemesi() {
+    var eslesenSayi = Object.keys(durum.es.eslesen).length;
+    $('matchCounter').textContent = 'Eşleşen kart: ' + eslesenSayi + ' / ' + KARTLAR.length;
+    ilerlemeAyarla('matchBar', eslesenSayi, KARTLAR.length);
+    KAT_SIRA.forEach(function (kat) {
+      var n = KARTLAR.filter(function (k) { return durum.es.eslesen[k.id] === kat; }).length;
+      var toplam = grupKapasitesi(kat);
+      $('sayac-' + kat).textContent = n + ' / ' + toplam;
+      $('grup-' + kat).setAttribute('aria-label',
+        KATEGORILER[kat].ad + ' grubu: ' + KATEGORILER[kat].tanim + '. ' + n + ' / ' + toplam + ' kart yerleştirildi.');
+    });
+    var bins = $('bins');
+    var secili = !!durum.es.secili;
+    bins.classList.toggle('ready', secili);
+    bins.classList.toggle('waiting', !secili);
+  }
+
+  function kartSec(id) {
+    if (durum.es.eslesen[id]) return;
+    var onceki = durum.es.secili;
+    if (onceki) $('kart-' + onceki).setAttribute('aria-pressed', 'false');
+
+    if (onceki === id) {
+      durum.es.secili = null;
+      geriBildirim('matchFeedback', '', 'Seçim kaldırıldı. Başka bir kart seçebilirsin.');
+    } else {
+      durum.es.secili = id;
+      $('kart-' + id).setAttribute('aria-pressed', 'true');
+      geriBildirim('matchFeedback', '', '“' + kartBul(id).ad + '” seçildi. Şimdi ait olduğu grubu seç.');
+    }
+    eslestirmeIlerlemesi();
+  }
+
+  function grubaYerlestir(kat) {
+    var id = durum.es.secili;
+    if (!id) {
+      geriBildirim('matchFeedback', '', 'Önce yukarıdan bir namaz kartı seç.');
+      return;
+    }
+    var kart = kartBul(id);
+    var kartEl = $('kart-' + id);
+
+    if (kart.kat === kat) {
+      var miktar = (durum.es.deneme[id] || 0) > 0 ? PUAN_YARIM : PUAN_TAM;
+      var kazanilan = puanVer('eslestirme', id, miktar);
+      durum.es.eslesen[id] = kat;
+      durum.es.secili = null;
+
+      kartEl.setAttribute('aria-pressed', 'false');
+      kartEl.classList.remove('tried');
+      kartEl.classList.add('matched', 'cat-' + kat);
+      kartEl.disabled = true;
+      kartEl.querySelector('.ncard-badge').innerHTML = kategoriIkonu(kat) + '<span>' + KATEGORILER[kat].ad + '</span>';
+
+      var cip = document.createElement('span');
+      cip.textContent = kart.ad;
+      $('liste-' + kat).appendChild(cip);
+
+      geriBildirim('matchFeedback', 'ok', rastgele(DOGRU_MESAJ) + ' +' + kazanilan + ' puan', kart.aciklama);
+      eslestirmeIlerlemesi();
+
+      if (Object.keys(durum.es.eslesen).length === KARTLAR.length) {
+        $('matchNext').hidden = false;
+        $('matchNext').focus({ preventScroll: true });
+      } else {
+        sonrakiKartaOdaklan();
+      }
+    } else {
+      durum.es.deneme[id] = (durum.es.deneme[id] || 0) + 1;
+      kartEl.classList.add('tried');
+      geriBildirim('matchFeedback', 'warn',
+        'Bir daha düşünelim. “' + kart.ad + '” ' + KATEGORILER[kat].ad.toLowerCase() + ' grubunda değil.',
+        'İpucu: ' + kart.ipucu + ' Kart hâlâ seçili; başka bir grubu dene.');
+    }
+  }
+
+  function sonrakiKartaOdaklan() {
+    var kartlar = document.querySelectorAll('#cardGrid .ncard:not(.matched)');
+    if (kartlar.length) kartlar[0].focus({ preventScroll: true });
+  }
+
+  /* ---------- BÖLÜM GEÇİŞLERİ ---------- */
+
+  function bolumBitti(key) {
+    if (durum.tamamlanan.indexOf(key) === -1) durum.tamamlanan.push(key);
+    var b = bolumBul(key);
+    if (b.no === BOLUMLER.length) { sonucGoster(); return; }
+
+    var sonraki = BOLUMLER[b.no];
+    $('betweenTitle').textContent = b.no + '. Bölüm tamamlandı!';
+    $('betweenText').textContent = b.ad + ' bölümünde ' + durum.bolumPuan[key] + ' / ' + b.max + ' puan kazandın.';
+    $('betweenBtn').textContent = sonraki.no + '. Bölüme Geç: ' + sonraki.ad;
+    $('betweenBtn').dataset.sonraki = sonraki.key;
+    ekranGoster('screen-between', 'Bölüm ' + b.no + ' / ' + BOLUMLER.length + ' tamamlandı', 'betweenTitle');
+  }
+
+  function sonrakiBolumeGec() {
+    bolumeBasla($('betweenBtn').dataset.sonraki);
+  }
+
+  function bolumeBasla(key) {
+    if (key === 'eslestirme') {
+      durum.es = { eslesen: {}, deneme: {}, secili: null };
+      eslestirmeKur();
+      ekranGoster('screen-match', bolumEtiketi(key), 'matchTitle');
+    } else if (key === 'bilmece') {
+      durum.bil = { i: 0, cevaplandi: false };
+      bilmeceGoster();
+      ekranGoster('screen-riddle', bolumEtiketi(key), 'riddleTitle');
+    } else if (key === 'dy') {
+      durum.dy = { i: 0, cevaplandi: false };
+      dyGoster();
+      ekranGoster('screen-tf', bolumEtiketi(key), 'tfTitle');
+    } else if (key === 'bul') {
+      durum.bul = yeniBulDurumu();
+      bulTurKur();
+      ekranGoster('screen-find', bolumEtiketi(key), 'findTitle');
+    } else if (key === 'kavram') {
+      kavramKur();
+      ekranGoster('screen-pair', bolumEtiketi(key), 'pairTitle');
+    } else if (key === 'hafiza') {
+      hafizaKur();
+      ekranGoster('screen-mem', bolumEtiketi(key), 'memTitle');
+    }
+  }
+
+  /* ---------- 2. BÖLÜM: BİLMECE ---------- */
+
+  function bilmeceGoster() {
+    var i = durum.bil.i;
+    var soru = BILMECELER[i];
+    durum.bil.cevaplandi = false;
+
+    $('riddleCounter').textContent = 'Soru ' + (i + 1) + ' / ' + BILMECELER.length;
+    ilerlemeAyarla('riddleBar', i, BILMECELER.length);
+    $('riddleText').textContent = soru.ipucu;
+
+    var kap = $('riddleOptions');
+    kap.innerHTML = '';
+    var secenekler = soru.kategoriSorusu ? soru.secenekler.slice() : karistir(soru.secenekler);
+    secenekler.forEach(function (secenek, n) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'opt';
+      var kat = soru.kategoriSorusu ? katAnahtari(secenek) : null;
+      b.innerHTML = (kat ? kategoriIkonu(kat) : '<span class="opt-key" aria-hidden="true">' + 'ABCD'.charAt(n) + '</span>') +
+        '<span class="opt-text"></span><span class="opt-mark"></span>';
+      b.querySelector('.opt-text').textContent = secenek;
+      b.dataset.deger = secenek;
+      b.addEventListener('click', function () { bilmeceCevapla(secenek); });
+      kap.appendChild(b);
+    });
+
+    geriBildirim('riddleFeedback', '', '');
+    var ileri = $('riddleNext');
+    ileri.hidden = true;
+    ileri.textContent = (i === BILMECELER.length - 1) ? 'Bölümü Tamamla' : 'Sonraki Soru';
+  }
+
+  function bilmeceCevapla(secim) {
+    if (durum.bil.cevaplandi) return;
+    durum.bil.cevaplandi = true;
+    var i = durum.bil.i;
+    var soru = BILMECELER[i];
+    var dogruMu = secim === soru.dogru;
+
+    var dugmeler = $('riddleOptions').querySelectorAll('.opt');
+    for (var n = 0; n < dugmeler.length; n++) {
+      var d = dugmeler[n];
+      d.disabled = true;
+      if (d.dataset.deger === soru.dogru) {
+        d.classList.add('correct');
+        d.querySelector('.opt-mark').textContent = '✓ Doğru cevap';
+      } else if (d.dataset.deger === secim) {
+        d.classList.add('wrong');
+        d.querySelector('.opt-mark').textContent = '✗ Senin seçimin';
+      }
+    }
+
+    if (dogruMu) {
+      var k = puanVer('bilmece', 'b' + i, PUAN_TAM);
+      geriBildirim('riddleFeedback', 'ok', rastgele(DOGRU_MESAJ) + ' +' + k + ' puan', soru.aciklama);
+    } else {
+      geriBildirim('riddleFeedback', 'warn', rastgele(YANLIS_MESAJ) + ' Doğru cevap: ' + soru.dogru + '.', soru.aciklama);
+    }
+    ilerlemeAyarla('riddleBar', i + 1, BILMECELER.length);
+    $('riddleNext').hidden = false;
+    $('riddleNext').focus({ preventScroll: true });
+  }
+
+  function bilmeceIleri() {
+    if (!durum.bil.cevaplandi) return;
+    if (durum.bil.i < BILMECELER.length - 1) {
+      durum.bil.i++;
+      bilmeceGoster();
+      $('riddleText').scrollIntoView({ block: 'center' });
+      var ilk = $('riddleOptions').querySelector('.opt');
+      if (ilk) ilk.focus({ preventScroll: true });
+    } else {
+      bolumBitti('bilmece');
+    }
+  }
+
+  /* ---------- 3. BÖLÜM: DOĞRU–YANLIŞ ---------- */
+
+  function dyGoster() {
+    var i = durum.dy.i;
+    var soru = DY_SORULARI[i];
+    durum.dy.cevaplandi = false;
+
+    $('tfCounter').textContent = 'Soru ' + (i + 1) + ' / ' + DY_SORULARI.length;
+    ilerlemeAyarla('tfBar', i, DY_SORULARI.length);
+    $('tfText').textContent = soru.ifade;
+
+    ['tfTrue', 'tfFalse'].forEach(function (id) {
+      var b = $(id);
+      b.disabled = false;
+      b.classList.remove('correct', 'wrong');
+      b.querySelector('.opt-mark').textContent = '';
+    });
+
+    geriBildirim('tfFeedback', '', '');
+    var ileri = $('tfNext');
+    ileri.hidden = true;
+    ileri.textContent = (i === DY_SORULARI.length - 1) ? 'Bölümü Tamamla' : 'Sonraki Soru';
+  }
+
+  function dyCevapla(deger) {
+    if (durum.dy.cevaplandi) return;
+    durum.dy.cevaplandi = true;
+    var i = durum.dy.i;
+    var soru = DY_SORULARI[i];
+    var dogruMu = deger === soru.dogru;
+
+    var dogruBtn = soru.dogru ? $('tfTrue') : $('tfFalse');
+    var secilenBtn = deger ? $('tfTrue') : $('tfFalse');
+    $('tfTrue').disabled = true;
+    $('tfFalse').disabled = true;
+    dogruBtn.classList.add('correct');
+    dogruBtn.querySelector('.opt-mark').textContent = '· doğru cevap';
+    if (!dogruMu) {
+      secilenBtn.classList.add('wrong');
+      secilenBtn.querySelector('.opt-mark').textContent = '· senin seçimin';
+    }
+
+    var cevapAdi = soru.dogru ? 'Doğru' : 'Yanlış';
+    if (dogruMu) {
+      var k = puanVer('dy', 'd' + i, PUAN_TAM);
+      geriBildirim('tfFeedback', 'ok', rastgele(DOGRU_MESAJ) + ' Bu ifade ' + cevapAdi.toLowerCase() + '. +' + k + ' puan', soru.aciklama);
+    } else {
+      geriBildirim('tfFeedback', 'warn', rastgele(YANLIS_MESAJ) + ' Bu ifade ' + cevapAdi.toLowerCase() + '.', soru.aciklama);
+    }
+    ilerlemeAyarla('tfBar', i + 1, DY_SORULARI.length);
+    $('tfNext').hidden = false;
+    $('tfNext').focus({ preventScroll: true });
+  }
+
+  function dyIleri() {
+    if (!durum.dy.cevaplandi) return;
+    if (durum.dy.i < DY_SORULARI.length - 1) {
+      durum.dy.i++;
+      dyGoster();
+      $('tfText').scrollIntoView({ block: 'center' });
+      $('tfTrue').focus({ preventScroll: true });
+    } else {
+      bolumBitti('dy');
+    }
+  }
+
+  /* ---------- 4. BÖLÜM: NAMAZ ÇEŞİTLERİNİ BUL ---------- */
+
+  function bulTurKur() {
+    var kat = KAT_SIRA[durum.bul.tur];
+    durum.bul.bulunan = {};
+    durum.bul.hata = 0;
+
+    var gorev = $('findTask');
+    gorev.className = 'find-task cat-' + kat;
+    gorev.innerHTML = kategoriIkonu(kat) +
+      '<span class="find-task-text">Tur ' + (durum.bul.tur + 1) + ' / ' + KAT_SIRA.length + ': <b>' +
+      KATEGORILER[kat].ad + '</b> namazların hepsini bul!' +
+      '<span class="find-task-sub">' + KATEGORILER[kat].tanim + ' · Bu grupta ' + grupKapasitesi(kat) + ' kart var.</span></span>';
+
+    var grid = $('findGrid');
+    grid.innerHTML = '';
+    karistir(KARTLAR).forEach(function (k) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'ncard';
+      b.id = 'bul-' + k.id;
+      b.innerHTML =
+        '<span class="ncard-art">' + GORSELLER[k.gorsel] + '</span>' +
+        '<span class="ncard-name">' + k.ad + '</span>' +
+        '<span class="ncard-tag">' + k.etiket + '</span>' +
+        '<span class="ncard-badge"></span>';
+      b.addEventListener('click', function () { bulKartSec(k.id); });
+      grid.appendChild(b);
+    });
+
+    $('findNext').hidden = true;
+    geriBildirim('findFeedback', '', KATEGORILER[kat].ad + ' olan namaz kartlarına bas.');
+    bulIlerlemesi();
+  }
+
+  function bulIlerlemesi() {
+    $('findCounter').textContent = 'Bulunan: ' + durum.bul.toplam + ' / ' + KARTLAR.length;
+    ilerlemeAyarla('findBar', durum.bul.toplam, KARTLAR.length);
+  }
+
+  function bulKartSec(id) {
+    var kat = KAT_SIRA[durum.bul.tur];
+    var kart = kartBul(id);
+    var el = $('bul-' + id);
+    if (el.disabled) return;
+
+    if (kart.kat === kat) {
+      var miktar = durum.bul.hata > 0 ? PUAN_YARIM : PUAN_TAM;
+      var kazanilan = puanVer('bul', kat + '-' + id, miktar);
+      durum.bul.bulunan[id] = true;
+      durum.bul.toplam++;
+      el.classList.add('matched', 'cat-' + kat);
+      el.disabled = true;
+      el.querySelector('.ncard-badge').innerHTML = kategoriIkonu(kat) + '<span>' + KATEGORILER[kat].ad + '</span>';
+      bulIlerlemesi();
+
+      var kalan = grupKapasitesi(kat) - Object.keys(durum.bul.bulunan).length;
+      if (kalan > 0) {
+        geriBildirim('findFeedback', 'ok', rastgele(DOGRU_MESAJ) + ' +' + kazanilan + ' puan',
+          kart.aciklama + ' ' + kalan + ' kart daha bulmalısın.');
+        return;
+      }
+
+      var son = durum.bul.tur === KAT_SIRA.length - 1;
+      var kartlar = document.querySelectorAll('#findGrid .ncard:not(.matched)');
+      for (var i = 0; i < kartlar.length; i++) { kartlar[i].disabled = true; kartlar[i].classList.add('rest'); }
+      geriBildirim('findFeedback', 'ok',
+        'Tüm ' + KATEGORILER[kat].ad.toLowerCase() + ' namazları buldun! +' + kazanilan + ' puan',
+        son ? 'Bütün turları tamamladın.' : 'Sıradaki turda başka bir grubu arayacaksın.');
+      var ileri = $('findNext');
+      ileri.textContent = son ? 'Bölümü Tamamla' : 'Sonraki Tur: ' + KATEGORILER[KAT_SIRA[durum.bul.tur + 1]].ad;
+      ileri.hidden = false;
+      ileri.focus({ preventScroll: true });
+    } else {
+      var ilkHata = durum.bul.hata === 0;
+      durum.bul.hata++;
+      el.classList.add('nope');
+      el.disabled = true;
+      el.querySelector('.ncard-badge').innerHTML = kategoriIkonu(kart.kat) + '<span>' + KATEGORILER[kart.kat].ad + '</span>';
+      geriBildirim('findFeedback', 'warn',
+        'Bir daha düşünelim. “' + kart.ad + '” ' + KATEGORILER[kat].ad.toLowerCase() + ' değil.',
+        kart.aciklama + (ilkHata ? ' Bu turda bundan sonra bulduğun kartlar 5 puan.' : ''));
+    }
+  }
+
+  function bulIleri() {
+    if (durum.bul.tur < KAT_SIRA.length - 1) {
+      durum.bul.tur++;
+      bulTurKur();
+      window.scrollTo(0, 0);
+      $('findTitle').focus({ preventScroll: true });
+    } else {
+      bolumBitti('bul');
+    }
+  }
+
+  /* ---------- 5. BÖLÜM: KAVRAM EŞLEŞTİRME ---------- */
+
+  function kavramKur() {
+    var liste = karistir(KAVRAMLAR.map(function (_, i) { return i; })).slice(0, KAVRAM_SAYI);
+    durum.kv = { liste: liste, secili: null, eslesen: {}, deneme: {} };
+
+    var sol = $('pairWords'), sag = $('pairMeans');
+    sol.innerHTML = '';
+    sag.innerHTML = '';
+    karistir(liste).forEach(function (i) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'pbtn word';
+      b.id = 'kv-k-' + i;
+      b.setAttribute('aria-pressed', 'false');
+      b.textContent = KAVRAMLAR[i].k;
+      surukle(b, {
+        etiket: KAVRAMLAR[i].k,
+        hedefler: function () { return document.querySelectorAll('#pairMeans .pbtn:not(.done)'); },
+        asagiKaydir: true,
+        birak: function (hedef) {
+          var onceki = durum.kv.secili;
+          if (onceki !== null && onceki !== i) $('kv-k-' + onceki).setAttribute('aria-pressed', 'false');
+          durum.kv.secili = i;
+          b.setAttribute('aria-pressed', 'true');
+          kavramAnlamSec(parseInt(hedef.id.replace('kv-a-', ''), 10));
+        }
+      });
+      b.addEventListener('click', function () { kavramKelimeSec(i); });
+      sol.appendChild(b);
+    });
+    karistir(liste).forEach(function (i) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'pbtn';
+      b.id = 'kv-a-' + i;
+      b.textContent = KAVRAMLAR[i].a;
+      b.addEventListener('click', function () { kavramAnlamSec(i); });
+      sag.appendChild(b);
+    });
+
+    $('pairNext').hidden = true;
+    geriBildirim('pairFeedback', '', 'Bir kelimeyi tut ve anlamının üstüne sürükle.');
+    kavramIlerlemesi();
+  }
+
+  function kavramIlerlemesi() {
+    var n = Object.keys(durum.kv.eslesen).length;
+    $('pairCounter').textContent = 'Eşleşen: ' + n + ' / ' + KAVRAM_SAYI;
+    ilerlemeAyarla('pairBar', n, KAVRAM_SAYI);
+  }
+
+  function kavramKelimeSec(i) {
+    if (durum.kv.eslesen[i]) return;
+    var onceki = durum.kv.secili;
+    if (onceki !== null) $('kv-k-' + onceki).setAttribute('aria-pressed', 'false');
+    if (onceki === i) {
+      durum.kv.secili = null;
+      geriBildirim('pairFeedback', '', 'Seçim kaldırıldı. Başka bir kelime seçebilirsin.');
+      return;
+    }
+    durum.kv.secili = i;
+    $('kv-k-' + i).setAttribute('aria-pressed', 'true');
+    geriBildirim('pairFeedback', '', '“' + KAVRAMLAR[i].k + '” seçildi. Şimdi sağdan anlamını bul.');
+  }
+
+  function kavramAnlamSec(j) {
+    var i = durum.kv.secili;
+    if (i === null) {
+      geriBildirim('pairFeedback', '', 'Önce soldan bir kelime seç.');
+      return;
+    }
+    var anlamEl = $('kv-a-' + j);
+    if (i === j) {
+      var miktar = (durum.kv.deneme[i] || 0) > 0 ? PUAN_YARIM : PUAN_TAM;
+      var kazanilan = puanVer('kavram', 'k' + i, miktar);
+      durum.kv.eslesen[i] = true;
+      durum.kv.secili = null;
+      var kelimeEl = $('kv-k-' + i);
+      kelimeEl.setAttribute('aria-pressed', 'false');
+      [kelimeEl, anlamEl].forEach(function (el) { el.classList.remove('tried'); el.classList.add('done'); el.disabled = true; });
+      geriBildirim('pairFeedback', 'ok', rastgele(DOGRU_MESAJ) + ' +' + kazanilan + ' puan',
+        KAVRAMLAR[i].k + ': ' + KAVRAMLAR[i].a + '.');
+      kavramIlerlemesi();
+      if (Object.keys(durum.kv.eslesen).length === KAVRAM_SAYI) {
+        $('pairNext').hidden = false;
+        $('pairNext').focus({ preventScroll: true });
+      } else {
+        var siradaki = document.querySelector('#pairWords .pbtn:not(.done)');
+        if (siradaki) siradaki.focus({ preventScroll: true });
+      }
+    } else {
+      durum.kv.deneme[i] = (durum.kv.deneme[i] || 0) + 1;
+      anlamEl.classList.add('tried');
+      setTimeout(function () { anlamEl.classList.remove('tried'); }, 1000);
+      geriBildirim('pairFeedback', 'warn',
+        'Bir daha düşünelim. “' + KAVRAMLAR[i].k + '” bu anlama gelmiyor.',
+        'Kelime hâlâ seçili; başka bir anlam dene.');
+    }
+  }
+
+  /* ---------- 6. BÖLÜM: HAFIZA EŞLEŞTİRME ---------- */
+
+  function hafizaKur() {
+    var secilen = karistir(HAFIZA).slice(0, HAFIZA_SAYI);
+    var kartlar = [];
+    secilen.forEach(function (h, n) {
+      kartlar.push({ cift: n, metin: h.ad, tur: 'name' });
+      kartlar.push({ cift: n, metin: h.ipucu, tur: 'clue' });
+    });
+    durum.hf = { secilen: secilen, acik: [], bulunan: 0, hamle: 0, kilit: false };
+
+    var grid = $('memGrid');
+    grid.innerHTML = '';
+    karistir(kartlar).forEach(function (kart, n) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'mcard';
+      b.dataset.no = String(n + 1);
+      hafizaKapat(b);
+      b.addEventListener('click', function () { hafizaAc(b, kart); });
+      grid.appendChild(b);
+    });
+
+    $('memNext').hidden = true;
+    geriBildirim('memFeedback', '', 'Bir kart aç, sonra onun eşini bul.');
+    hafizaIlerlemesi();
+  }
+
+  function hafizaKapat(b) {
+    b.classList.remove('open', 'name', 'clue', 'miss');
+    b.textContent = '?';
+    b.setAttribute('aria-label', 'Kapalı kart ' + b.dataset.no);
+  }
+
+  function hafizaIlerlemesi() {
+    $('memCounter').textContent = 'Bulunan çift: ' + durum.hf.bulunan + ' / ' + HAFIZA_SAYI + ' · Hamle: ' + durum.hf.hamle;
+    ilerlemeAyarla('memBar', durum.hf.bulunan, HAFIZA_SAYI);
+  }
+
+  function hafizaAc(b, kart) {
+    var hf = durum.hf;
+    if (hf.kilit || b.disabled || b.classList.contains('open')) return;
+    b.classList.add('open', kart.tur);
+    b.textContent = kart.metin;
+    b.setAttribute('aria-label', kart.metin);
+    hf.acik.push({ el: b, kart: kart });
+    if (hf.acik.length < 2) {
+      geriBildirim('memFeedback', '', 'Şimdi bu kartın eşini bul.');
+      return;
+    }
+
+    hf.hamle++;
+    var a = hf.acik[0], c = hf.acik[1];
+    hf.acik = [];
+    if (a.kart.cift === c.kart.cift) {
+      hf.bulunan++;
+      var kazanilan = puanVer('hafiza', 'h' + a.kart.cift, PUAN_TAM);
+      [a.el, c.el].forEach(function (el) { el.classList.add('done'); el.disabled = true; });
+      var h = hf.secilen[a.kart.cift];
+      geriBildirim('memFeedback', 'ok', rastgele(DOGRU_MESAJ) + ' +' + kazanilan + ' puan', h.ad + ': ' + h.ipucu + '.');
+      hafizaIlerlemesi();
+      if (hf.bulunan === HAFIZA_SAYI) {
+        var ileri = $('memNext');
+        ileri.hidden = false;
+        ileri.focus({ preventScroll: true });
+      }
+    } else {
+      hf.kilit = true;
+      a.el.classList.add('miss');
+      c.el.classList.add('miss');
+      geriBildirim('memFeedback', 'warn', 'Bu iki kart eşleşmedi.', 'Kartlar kapanacak; yerlerini aklında tut!');
+      hafizaIlerlemesi();
+      setTimeout(function () {
+        hafizaKapat(a.el);
+        hafizaKapat(c.el);
+        hf.kilit = false;
+      }, 1300);
+    }
+  }
+
+  /* ---------- SONUÇ ---------- */
+
+  function sonucGoster() {
+    var oran = durum.puan / TOPLAM_MAX;
+    $('finalScore').textContent = durum.puan + ' / ' + TOPLAM_MAX + ' puan';
+    ilerlemeAyarla('finalBar', Math.round(oran * 100), 100);
+
+    var mesaj;
+    if (oran >= 0.85) mesaj = 'Harika! Farz, vacip ve sünnet namazları çok iyi tanıyorsun.';
+    else if (oran >= 0.6) mesaj = 'Çok güzel! Namaz türlerini büyük ölçüde öğrendin.';
+    else mesaj = 'Güzel bir başlangıç! Aşağıdaki özete bakıp yeniden oynayarak daha da iyi olabilirsin.';
+    $('finalMessage').textContent = mesaj;
+
+    $('doneList').innerHTML = BOLUMLER.map(function (b) {
+      var tamam = durum.tamamlanan.indexOf(b.key) !== -1;
+      return '<li><span><span class="check" aria-hidden="true">' + (tamam ? '✓' : '–') + '</span> ' +
+        b.no + '. ' + b.ad + (tamam ? '' : ' (tamamlanmadı)') + '</span><b>' +
+        durum.bolumPuan[b.key] + ' / ' + b.max + '</b></li>';
+    }).join('');
+
+    $('recap').innerHTML = KAT_SIRA.map(function (kat) {
+      var liste = KARTLAR.filter(function (k) { return k.kat === kat; })
+        .map(function (k) { return '<li>' + k.ad + '</li>'; }).join('');
+      return '<div class="cat-' + kat + '"><h3>' + kategoriIkonu(kat) + KATEGORILER[kat].ad + '</h3><ul>' + liste + '</ul></div>';
+    }).join('');
+
+    ekranGoster('screen-end', 'Oyun tamamlandı', 'endTitle');
+  }
+
+  function yenidenBaslat() {
+    durum = yeniDurum();
+    puanGoster();
+    ekranGoster('screen-start', 'Başlangıç', 'startTitle');
+  }
+
+  /* ---------- BAŞLANGIÇ ---------- */
+
+  function olaylariBagla() {
+    $('startBtn').addEventListener('click', oyunuBaslat);
+    $('matchNext').addEventListener('click', function () { bolumBitti('eslestirme'); });
+    $('betweenBtn').addEventListener('click', sonrakiBolumeGec);
+    $('riddleNext').addEventListener('click', bilmeceIleri);
+    $('tfTrue').addEventListener('click', function () { dyCevapla(true); });
+    $('tfFalse').addEventListener('click', function () { dyCevapla(false); });
+    $('tfNext').addEventListener('click', dyIleri);
+    $('findNext').addEventListener('click', bulIleri);
+    $('pairNext').addEventListener('click', function () { bolumBitti('kavram'); });
+    $('memNext').addEventListener('click', function () { bolumBitti('hafiza'); });
+    $('restartBtn').addEventListener('click', yenidenBaslat);
+  }
+
+  durum = yeniDurum();
+  aciklamaKutulariniKur();
+  atlamaListesiKur();
+  olaylariBagla();
+  puanGoster();
+})();
+<\/script>
+</body>
+</html>
+</script>
+<script>
+(function(){
+  var cerceve = document.querySelector('.nto-oyun-cerceve');
+  var kaynak = document.getElementById('nto-oyun-kaynak');
+  if(!cerceve || !kaynak) return;
+  cerceve.srcdoc = kaynak.textContent.replace(/<\\\/script/g, '</'+'script');
+  /* Telefonda (640px ve altı) oyun alanını panel kenar boşluklarından çıkarıp ekranın tam genişliğine yay. */
+  var blok = document.getElementById('namaz-cesitleri-oyunu');
+  function yay(){
+    blok.style.marginLeft = ''; blok.style.width = '';
+    var gen = document.documentElement.clientWidth;
+    if(gen > 640) return;
+    var sol = blok.getBoundingClientRect().left;
+    blok.style.marginLeft = (-sol) + 'px';
+    blok.style.width = gen + 'px';
+  }
+  if(blok){ yay(); window.addEventListener('resize', yay); window.addEventListener('load', yay); }
+})();
+</script>
 </body>
 </html>

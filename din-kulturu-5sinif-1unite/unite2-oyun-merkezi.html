@@ -766,6 +766,12 @@
   <div id="bc2YenidenBaslat" style="text-align:center;"></div>
   <button class="eylem" onclick="bc2Baslat()">🎡 Çarkı Başlat</button>
 </section>
+<section id="kavramatolyesi2">
+  <h2>🧠 Namaz Kavram Atölyesi</h2>
+  <link rel="stylesheet" href="kavram-atolyesi-u2/kat2-atolye.css">
+  <div data-kat2-atolye></div>
+  <script src="kavram-atolyesi-u2/kat2-veri.js"></script><script src="kavram-atolyesi-u2/kat2-atolye.js"></script>
+</section>
 </main>
 
 <script src="../ortak/cengel-ipucu.js"></script>
@@ -801,6 +807,7 @@ const OYUN_LISTESI = [
   {id:'ezgizli', kategori:'ezber', ikon:'6️⃣', baslik:'Gizli Harfler', aciklama:'Gizlenmiş harfleri bulup kelimeyi tamamla.'},
   {id:'ezkaybolan', kategori:'ezber', ikon:'7️⃣', baslik:'Kaybolan Kelimeler', aciklama:'Kaybolan kelimeleri hafızandan bul.'},
   {id:'ezhiz', kategori:'ezber', ikon:'8️⃣', baslik:'Hız Testi', aciklama:'Süre dolmadan hızlıca cevapla.'},
+  {id:'kavramatolyesi', kategori:'ezber', ikon:'🧠', baslik:'Namaz Kavram Atölyesi', aciklama:'Kavram kartları, eşleştirme, boşluk doldurma, ayırt etme, kavram haritası ve kavram raporu.'},
   {id:'quizbattle', kategori:'ikikisilik', ikon:'⚔️', baslik:'Quiz Battle', aciklama:'İki oyuncu aynı sorulara sırayla cevap verir, en çok doğru bilen kazanır.'},
   {id:'memorymatchduel', kategori:'ikikisilik', ikon:'🧠', baslik:'Memory Match Duel', aciklama:'Namaz kavramlarını ve anlamlarını hafıza kartlarıyla eşleştir.'},
   {id:'timelinechallenge', kategori:'ikikisilik', ikon:'📜', baslik:'Timeline Challenge', aciklama:'Namazla ilgili adımları doğru sıraya dizerek rakibini geç.'},
@@ -993,7 +1000,7 @@ const TD2_KARTLAR = [
   {kelime:"Namaz Vakitleri", yasakli:["beş","zaman","gün","sabah","beş zaman"]},
   {kelime:"Farz Namaz", yasakli:["zorunlu","ibadet","yapmak","beş vakit","zorunlu ibadet"]},
   {kelime:"Sünnet Namaz", yasakli:["Peygamber","örnek","ibadet","ek","ek ibadet"]},
-  {kelime:"İkamet", yasakli:["çağrı","ayakta","ezan","başlangıç","namaz çağrısı"]},
+  {kelime:"Kamet", yasakli:["çağrı","ayakta","ezan","başlangıç","namaz çağrısı"]},
   {kelime:"Kıyam", yasakli:["ayakta","durmak","namaz","duruş","ayakta durma"]},
   {kelime:"Rükû", yasakli:["eğilmek","bel","namaz","duruş","eğilme"]},
   {kelime:"Mescit", yasakli:["cami","ibadet","yer","namaz","küçük ibadet yeri"]},
@@ -1005,12 +1012,12 @@ const BC2_KATEGORILER = [
   {ad:"Namazın Şartları ve Hazırlığı", ikon:"🕌", sorular:[
     {soru:"Günde beş vakit kılınan farz ibadete ne denir?", secenekler:["Namaz","Oruç","Zekât","Hac"], dogru:"Namaz"},
     {soru:"Namazdan önce yapılan yıkanma ibadetine ne denir?", secenekler:["Abdest","Gusül","Teyemmüm","Dua"], dogru:"Abdest"},
-    {soru:"Namaz vaktini bildirmek için okunan çağrıya ne denir?", secenekler:["Ezan","İkamet","Tekbir","Dua"], dogru:"Ezan"},
+    {soru:"Namaz vaktini bildirmek için okunan çağrıya ne denir?", secenekler:["Ezan","Kamet","Tekbir","Dua"], dogru:"Ezan"},
     {soru:"Namaz kılarken yönelinen yöne ne denir?", secenekler:["Kıble","Mihrab","Minare","Kubbe"], dogru:"Kıble"}
   ]},
   {ad:"Namazın Bölümleri", ikon:"🙇", sorular:[
     {soru:"Namazda alnın yere konduğu duruşa ne denir?", secenekler:["Secde","Kıyam","Rükû","Kade"], dogru:"Secde"},
-    {soru:"Namazın bir bölümüne (kıyam-rükû-secde) ne denir?", secenekler:["Rekât","Vakit","İkamet","Ezan"], dogru:"Rekât"},
+    {soru:"Namazın bir bölümüne (kıyam-rükû-secde) ne denir?", secenekler:["Rekât","Vakit","Kamet","Ezan"], dogru:"Rekât"},
     {soru:"Namazda ayakta durma duruşuna ne denir?", secenekler:["Kıyam","Secde","Rükû","Oturuş"], dogru:"Kıyam"},
     {soru:"Namazda belden eğilme duruşuna ne denir?", secenekler:["Rükû","Kıyam","Secde","Selam"], dogru:"Rükû"}
   ]},
@@ -1022,7 +1029,7 @@ const BC2_KATEGORILER = [
   ]},
   {ad:"Namazla İlgili Diğer Kavramlar", ikon:"⏰", sorular:[
     {soru:"Namazın kılındığı beş ayrı zaman dilimine ne denir?", secenekler:["Namaz Vakitleri","Bayram Günleri","Cuma Günleri","Ramazan Ayı"], dogru:"Namaz Vakitleri"},
-    {soru:"Namaz başlamadan hemen önce okunan çağrıya ne denir?", secenekler:["İkamet","Ezan","Tekbir","Dua"], dogru:"İkamet"},
+    {soru:"Namaz başlamadan hemen önce okunan çağrıya ne denir?", secenekler:["Kamet","Ezan","Tekbir","Dua"], dogru:"Kamet"},
     {soru:"Namaz kılınan küçük ibadet yerine ne denir?", secenekler:["Mescit","Ev","Okul","Bahçe"], dogru:"Mescit"},
     {soru:"Namaza başlarken söylenen 'Allahu Ekber' sözüne ne denir?", secenekler:["Tekbir","Tesbih","Tahmid","Tehlil"], dogru:"Tekbir"}
   ]}
@@ -1065,7 +1072,7 @@ const CB2_SORULAR = [
 function cb2Baslat(){ ikiliIpucuBaslat({onek:'cb2', sorular:CB2_SORULAR}); }
 
 const PZ2_SORULAR = [
-  {cevap:'Kıble', ipuclari:['Namazda yönelinen yöndür','Kâbe\'ye doğrudur','Namazın şartlarından biridir','Dünyanın her yerinden farklı yöndedir']},
+  {cevap:'Kıble', ipuclari:['Namazda yönelinen yöndür','Kâbe\'ye doğrudur','Namazın şartlarından biridir','Dünyanın her yerindeki Müslümanları ortak bir yönde birleştirir']},
   {cevap:'Vitir', ipuclari:['Yatsı namazından sonra kılınır','Vacip hükmündedir','Tek sayıda rekâttır','Gece kılınan son namazdır']},
   {cevap:'Tahiyyat', ipuclari:['Oturuşta okunur','Kelime-i şehadet içerir','Her oturuşta okunur','Namazın önemli bir duasıdır']},
   {cevap:'Cemaat', ipuclari:['Birlikte namaz kılmaktır','Sevabı daha fazladır','İmam öncülük eder','Camilerde yaygındır']}
@@ -1108,7 +1115,7 @@ const kelimeHavuzu2 = [
   {kelime:"VACİP", anlam:"Farza yakın derecede önemli olan dini görev"},
   {kelime:"SÜNNET", anlam:"Hz. Muhammed'in (sav) yaptığı, örnek gösterdiği davranış"},
   {kelime:"NAFİLE", anlam:"Farz olmayan, gönüllü yapılan ibadet"},
-  {kelime:"VİTİR", anlam:"Yatsı namazından sonra kılınan tek rekâtlı vacip namaz"},
+  {kelime:"VİTİR", anlam:"Yatsı namazından sonra kılınan üç rekâtlık vacip namaz"},
   {kelime:"MESCİT", anlam:"Namaz kılınan küçük ibadet yeri"},
   {kelime:"MİHRAP", anlam:"Camide imamın namaz kıldırdığı, kıbleyi gösteren yer"},
   {kelime:"MİNBER", anlam:"Camide hutbe okumak için kullanılan yer"},
@@ -2540,7 +2547,7 @@ const lab2IfadeHavuzu = [
   {kelime:"VACİP", anlam:"Farza yakın derecede önemli olan dini görev"},
   {kelime:"SÜNNET", anlam:"Hz. Muhammed'in (sav) yaptığı, örnek gösterdiği davranış"},
   {kelime:"NAFİLE", anlam:"Farz olmayan, gönüllü yapılan ibadet"},
-  {kelime:"VİTİR", anlam:"Yatsı namazından sonra kılınan tek rekâtlı vacip namaz"},
+  {kelime:"VİTİR", anlam:"Yatsı namazından sonra kılınan üç rekâtlık vacip namaz"},
   {kelime:"MESCİT", anlam:"Namaz kılınan küçük ibadet yeri"},
   {kelime:"MİHRAP", anlam:"Camide imamın namaz kıldırdığı, kıbleyi gösteren yer"},
   {kelime:"MİNBER", anlam:"Camide hutbe okumak için kullanılan yer"},
