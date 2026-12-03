@@ -942,6 +942,9 @@
 }
 .nto-oyun-ust{ margin:0 0 4px; font-weight:800; font-size:1.05em; color:#115e59; }
 .nto-oyun-aciklama{ margin:0 0 12px; font-size:.95em; color:#22333b; }
+.nto-bolum-git{ font:inherit; font-weight:800; color:#0f766e; background:#fff; border:1.5px solid #0f766e; border-radius:999px; padding:2px 10px; margin:2px 0; cursor:pointer; min-height:32px; }
+.nto-bolum-git:hover{ background:#ccfbf1; }
+.nto-bolum-git:focus-visible{ outline:3px solid #f59e0b; outline-offset:2px; }
 .nto-oyun-cerceve{
   display:block; width:100%; border:0; border-radius:12px; background:#f4f6fb;
   height:clamp(580px, calc(100vh - 120px), 880px);
@@ -1090,7 +1093,7 @@
     <!-- Namaz Türlerini Keşfediyorum oyunu — Namaz Çeşitleri konusunun hemen altında, sayfa akışında (ekleme, 2026-12-02) -->
     <div class="nto-oyun-blok" id="namaz-cesitleri-oyunu">
       <p class="nto-oyun-ust">🎮 Oyunla Pekiştir</p>
-      <p class="nto-oyun-aciklama">Farz, vacip ve sünnet namazları altı bölümde tanı: <b>Görsel Eşleştirme</b>, <b>Bilmece</b>, <b>Doğru–Yanlış</b>, <b>Namaz Çeşitlerini Bul</b>, <b>Kavram Eşleştirme</b> ve <b>Hafıza Eşleştirme</b>.</p>
+      <p class="nto-oyun-aciklama">Farz, vacip ve sünnet namazları altı bölümde tanı: <button type="button" class="nto-bolum-git" data-bolum="eslestirme" title="Görsel Eşleştirme bölümünü aç">Görsel Eşleştirme</button>, <button type="button" class="nto-bolum-git" data-bolum="bilmece" title="Bilmece bölümünü aç">Bilmece</button>, <button type="button" class="nto-bolum-git" data-bolum="dy" title="Doğru–Yanlış bölümünü aç">Doğru–Yanlış</button>, <button type="button" class="nto-bolum-git" data-bolum="bul" title="Namaz Çeşitlerini Bul bölümünü aç">Namaz Çeşitlerini Bul</button>, <button type="button" class="nto-bolum-git" data-bolum="kavram" title="Kavram Eşleştirme bölümünü aç">Kavram Eşleştirme</button> ve <button type="button" class="nto-bolum-git" data-bolum="hafiza" title="Hafıza Eşleştirme bölümünü aç">Hafıza Eşleştirme</button>.</p>
       <iframe class="nto-oyun-cerceve" title="Namaz Türlerini Keşfediyorum oyunu"></iframe>
     </div>
   </div>
@@ -6052,6 +6055,12 @@ document.addEventListener('DOMContentLoaded', zbTekrarHatirlatmaKontrol);
   aciklamaKutulariniKur();
   atlamaListesiKur();
   olaylariBagla();
+  /* Üst sayfadaki bölüm adı düğmeleri (ekleme, 2026-12-03) */
+  window.addEventListener('message', function (e) {
+    var d = e.data;
+    if (e.source !== window.parent || !d || d.nto !== 'bolum') return;
+    if (BOLUMLER.some(function (b) { return b.key === d.key; })) bolumeBasla(d.key);
+  });
   puanGoster();
 })();
 <\/script>
@@ -6075,6 +6084,18 @@ document.addEventListener('DOMContentLoaded', zbTekrarHatirlatmaKontrol);
     blok.style.width = gen + 'px';
   }
   if(blok){ yay(); window.addEventListener('resize', yay); window.addEventListener('load', yay); }
+  /* Açıklamadaki bölüm adları: tıklanınca oyun o bölümde açılır (ekleme, 2026-12-03) */
+  var yuklendi = false, bekleyen = null;
+  cerceve.addEventListener('load', function(){ yuklendi = true; if(bekleyen){ gonder(bekleyen); bekleyen = null; } });
+  function gonder(key){ cerceve.contentWindow.postMessage({nto:'bolum', key:key}, '*'); }
+  document.querySelectorAll('.nto-bolum-git').forEach(function(b){
+    b.addEventListener('click', function(){
+      var key = b.getAttribute('data-bolum');
+      if(yuklendi) gonder(key); else bekleyen = key;
+      cerceve.scrollIntoView({behavior:'smooth', block:'start'});
+      setTimeout(function(){ try{ cerceve.focus(); }catch(e){} }, 400);
+    });
+  });
 })();
 </script>
 </body>
