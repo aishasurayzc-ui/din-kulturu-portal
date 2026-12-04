@@ -13,7 +13,7 @@
   'use strict';
   if (window.HafizaOyunu) return;
 
-  var CIFT = 6;          /* 12 kart */
+  var CIFT_VARSAYILAN = 6; /* 12 kart; data-cift="20" ile 40 kart */
   var KAPANMA_MS = 1000; /* yanlış eşleşmede kartlar 1 sn sonra kapanır */
 
   function esc(s) {
@@ -45,7 +45,9 @@
     if (!el || el.getAttribute('data-hzo-hazir')) return;
     var V = window[el.getAttribute('data-hafiza-oyun')];
     var K = V && V.kavramOyun;
-    if (!K || !K.liste || K.liste.length < CIFT) return;
+    if (!K || !K.liste) return;
+    var CIFT = Math.min(parseInt(el.getAttribute('data-cift'), 10) || CIFT_VARSAYILAN, K.liste.length);
+    if (CIFT < 2) return;
     el.setAttribute('data-hzo-hazir', '1');
     el.classList.add('hzo');
     var oyunNo = 0;
@@ -146,7 +148,7 @@
 
       function bitir(liste) {
         var yorum = hamle === CIFT ? 'Kusursuz! Hiç yanlış kart açmadan bitirdin. 🌟'
-          : hamle <= CIFT + 4 ? 'Çok iyi! Hafızan ve kavram bilgin güçlü. 👏'
+          : hamle <= Math.round(CIFT * 1.6) ? 'Çok iyi! Hafızan ve kavram bilgin güçlü. 👏'
           : 'Tebrikler, bütün eşleşmeleri buldun! Bir kez daha oynayıp hamle sayını düşürmeyi dene. 💪';
         el.innerHTML =
           '<div class="hzo-basari" role="status">' +
