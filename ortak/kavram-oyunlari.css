@@ -1,0 +1,123 @@
+/* ======================================================================
+   KAVRAM OYUNLARI — stiller (2026-12-04, yeni dosya)
+   kesif-oyunlari.css'ten SONRA yüklenir; tüm seçiciler .ko- ön eklidir.
+====================================================================== */
+
+/* üst ilerleme çubuğu */
+.ko-ust-cubuk{ height:8px; margin:-4px 0 12px; }
+.ko-ust-cubuk span{ transition:width .5s ease; }
+
+/* başarı efekti ve sallanma */
+.ko-basari{ animation:ko-basari .6s ease; }
+@keyframes ko-basari{ 0%{ transform:scale(1); } 40%{ transform:scale(1.08); box-shadow:0 0 0 6px rgba(34,197,94,.35); } 100%{ transform:scale(1); } }
+.ko-kivilcim{ position:fixed; z-index:9999; pointer-events:none; font-size:18px; transform:translate(-50%,-50%);
+  animation:ko-kivilcim .85s ease-out forwards; }
+@keyframes ko-kivilcim{ 0%{ opacity:1; transform:translate(-50%,-50%) scale(.6); }
+  100%{ opacity:0; transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(1.2); } }
+.ko-sallan{ animation:ko-sallan .45s ease; }
+@keyframes ko-sallan{ 0%,100%{ transform:translateX(0); } 20%{ transform:translateX(-6px); } 40%{ transform:translateX(6px); } 60%{ transform:translateX(-4px); } 80%{ transform:translateX(4px); } }
+
+.ko-ko-tanim{ margin:6px 0 2px; }
+.ko-ko-ornek{ margin:0; font-size:.92rem; color:#0f766e; }
+.ko-rapor-ek{ text-align:center; font-weight:700; margin:0 0 12px; }
+
+/* ---------- A. Hafıza kartları ---------- */
+.ko-hf-bilgi{ display:flex; flex-wrap:wrap; gap:8px 16px; justify-content:center; font-weight:700; margin-bottom:10px; }
+.ko-hf-sure-k.bitti{ color:#b91c1c; }
+.ko-hf-izgara{ display:grid; grid-template-columns:repeat(auto-fill,minmax(132px,1fr)); gap:10px; perspective:900px; }
+.ko-hf-kart{ --kat:#0891b2; font:inherit; padding:0; border:0; background:none; cursor:pointer; min-height:120px; color:var(--ko-metin); }
+.ko-hf-kart:focus-visible{ outline:3px solid #f59e0b; outline-offset:3px; border-radius:16px; }
+.ko-hf-ic{ display:grid; height:100%; transition:transform .45s cubic-bezier(.4,.2,.2,1); transform-style:preserve-3d; }
+.ko-hf-arka,.ko-hf-yuz{ grid-area:1/1; border-radius:16px; backface-visibility:hidden; -webkit-backface-visibility:hidden;
+  display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:10px 8px; min-height:120px; }
+.ko-hf-arka{ background:repeating-linear-gradient(45deg,var(--ko-renk) 0 10px,color-mix(in srgb,var(--ko-renk) 80%,#fff) 10px 20px);
+  color:#fff; font-size:2rem; font-weight:900; box-shadow:0 6px 14px -8px rgba(15,23,42,.5); }
+.ko-hf-arka span{ width:52px; height:52px; border-radius:50%; display:grid; place-items:center; background:rgba(255,255,255,.22); }
+.ko-hf-kart:hover .ko-hf-arka{ filter:brightness(1.08); }
+.ko-hf-yuz{ transform:rotateY(180deg); background:var(--ko-zemin); border:3px solid var(--kat); gap:4px; }
+.ko-hf-yuz small{ font-size:.7rem; font-weight:800; color:var(--kat); text-transform:uppercase; letter-spacing:.03em; }
+.ko-hf-kavram b{ font-size:1.05rem; line-height:1.25; }
+.ko-hf-tanim span{ font-size:.76rem; line-height:1.3; }
+.ko-hf-kart.acik .ko-hf-ic,.ko-hf-kart.eslesti .ko-hf-ic{ transform:rotateY(180deg); }
+.ko-hf-kart.eslesti{ cursor:default; }
+.ko-hf-kart.eslesti .ko-hf-yuz{ background:#dcfce7; border-color:#16a34a; }
+
+/* ---------- B. Kavram dedektifi ---------- */
+.ko-dd-dosya{ background:#fffbeb; border:2px dashed #d97706; border-radius:16px; padding:12px 14px; margin-bottom:12px; }
+.ko-dd-baslik{ margin:0 0 6px; font-weight:900; display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
+.ko-dd-baslik span{ font-size:.78rem; font-weight:800; background:#fff; border:1px solid #fcd34d; border-radius:999px; padding:2px 10px; }
+.ko-dd-ipuclari{ margin:0 0 10px; padding-left:1.4em; line-height:1.55; }
+.ko-dd-ipuclari li.yeni{ animation:ko-belir .45s ease; }
+@keyframes ko-belir{ from{ opacity:0; transform:translateY(-4px); } to{ opacity:1; transform:none; } }
+.ko-dd-yeni{ background:#d97706; font-size:.9rem; padding:8px 14px; min-height:40px; }
+
+/* ---------- D/E. Kavram kartı (çip), gruplar, boşluk ---------- */
+.ko-gr-havuz,.ko-ek-kartlar{ display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-bottom:12px; min-height:48px; }
+.ko-gr-cip{ font:inherit; font-weight:800; padding:10px 16px; min-height:44px; border-radius:999px; cursor:grab; touch-action:none;
+  border:2px solid var(--ko-renk); background:var(--ko-zemin); color:var(--ko-metin);
+  box-shadow:0 4px 10px -6px color-mix(in srgb,var(--ko-renk) 70%,transparent); transition:transform .12s, background .12s; user-select:none; }
+.ko-gr-cip:hover:not(:disabled){ transform:translateY(-2px); background:color-mix(in srgb,var(--ko-renk) 8%,#fff); }
+.ko-gr-cip:focus-visible,.ko-gr-kova:focus-visible{ outline:3px solid #f59e0b; outline-offset:2px; }
+.ko-gr-cip.secili{ background:var(--ko-renk); color:#fff; }
+.ko-gr-cip.ko-kaynak{ opacity:.35; }
+.ko-gr-cip:disabled{ cursor:default; }
+.ko-gr-cip.dogru{ background:#dcfce7; border-color:#16a34a; color:#14532d; }
+.ko-gr-cip.yanlis{ background:#fee2e2; border-color:#dc2626; color:#7f1d1d; text-decoration:line-through; }
+.ko-tasinan{ position:fixed !important; z-index:9999; pointer-events:none; margin:0; opacity:.95; cursor:grabbing;
+  transform:rotate(-3deg) scale(1.05); box-shadow:0 14px 28px -10px rgba(15,23,42,.55); }
+.ko-gr-kovalar{ display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:10px; }
+.ko-gr-kova{ --kat:#0d9488; border:3px dashed color-mix(in srgb,var(--kat) 55%,transparent); border-radius:16px; min-height:130px; cursor:pointer;
+  background:color-mix(in srgb,var(--kat) 6%,var(--ko-zemin)); transition:background .15s, border-color .15s, transform .15s; }
+.ko-gr-kova.ko-uzerinde{ border-style:solid; border-color:var(--kat); background:color-mix(in srgb,var(--kat) 16%,var(--ko-zemin)); transform:scale(1.02); }
+.ko-gr-kova-bas{ background:var(--kat); color:#fff; font-weight:900; padding:8px 12px; border-radius:12px 12px 0 0; }
+.ko-gr-ic{ display:flex; flex-wrap:wrap; gap:6px; padding:10px; }
+.ko-gr-yerlesti{ font-weight:800; font-size:.88rem; padding:6px 12px; border-radius:999px; background:#fff; border:2px solid var(--kat); color:#0f172a; }
+.ko-ek-cumle{ background:var(--ko-yumusak); border:1px solid var(--ko-kenar); border-left:6px solid var(--ko-renk); border-radius:14px; padding:14px 16px; margin-bottom:10px; }
+.ko-ek-cumle p{ margin:0; font-size:1.1rem; font-weight:700; line-height:1.9; }
+.ko-ek-bosluk{ display:inline-block; min-width:120px; text-align:center; margin:0 4px; padding:2px 12px; border-radius:10px;
+  border:2px dashed var(--ko-renk); background:var(--ko-zemin); color:var(--ko-renk); font-weight:900; transition:background .15s; }
+.ko-ek-bosluk.ko-uzerinde{ background:color-mix(in srgb,var(--ko-renk) 15%,#fff); border-style:solid; }
+.ko-ek-bosluk.dogru{ border:2px solid #16a34a; background:#dcfce7; color:#14532d; }
+.ko-ek-bosluk.yanlis{ border:2px solid #dc2626; background:#fee2e2; color:#7f1d1d; }
+.ko-ek-bosluk.cevap{ border:2px solid #2563eb; background:#dbeafe; color:#1e3a8a; }
+
+/* ---------- F. Kavram çarkı ---------- */
+.ko-cark-alan{ display:flex; flex-direction:column; align-items:center; gap:12px; }
+.ko-cark-cerceve{ position:relative; width:min(330px,86vw); aspect-ratio:1; padding-top:4px; }
+.ko-cark-ok{ position:absolute; top:-6px; left:50%; transform:translateX(-50%); z-index:2; width:0; height:0;
+  border-left:14px solid transparent; border-right:14px solid transparent; border-top:26px solid #0f172a; filter:drop-shadow(0 2px 2px rgba(0,0,0,.3)); }
+.ko-cark-teker{ width:100%; height:100%; border-radius:50%; transition:transform 3.2s cubic-bezier(.15,.85,.25,1);
+  box-shadow:0 10px 30px -12px rgba(15,23,42,.6); }
+.ko-cark-teker svg{ display:block; width:100%; height:100%; }
+.ko-cark-teker text{ fill:#fff; font-weight:800; font-family:'Nunito','Segoe UI',sans-serif; }
+.ko-cark-dilim{ transition:opacity .3s; }
+.ko-cark-dilim.secildi.iyi path,.ko-cark-dilim.secildi.kotu path{ fill-opacity:.3; }
+.ko-cark-dilim.secildi.iyi text{ fill:#166534; } .ko-cark-dilim.secildi.kotu text{ fill:#991b1b; }
+.ko-cark-cevir{ font-size:1.05rem; padding:12px 26px; }
+.ko-cark-gelen{ --kat:#db2777; text-align:center; font-size:1.05rem; margin:14px 0 4px; }
+.ko-cark-gelen b{ display:inline-block; background:var(--kat); color:#fff; padding:4px 14px; border-radius:999px; animation:ko-belir .4s ease; }
+
+/* koyu tema */
+:root[data-theme="dark"] .ko-dd-dosya{ background:#2a2113; }
+:root[data-theme="dark"] .ko-dd-baslik span{ background:#1b2633; border-color:#92400e; }
+:root[data-theme="dark"] .ko-gr-yerlesti{ background:#1b2633; color:#e7ecf1; }
+:root[data-theme="dark"] .ko-ko-ornek{ color:#5eead4; }
+:root[data-theme="dark"] .ko-hf-kart.eslesti .ko-hf-yuz{ background:#14321f; }
+
+/* mobil */
+@media (max-width:520px){
+  .ko-hf-izgara{ grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; }
+  .ko-hf-kart,.ko-hf-arka,.ko-hf-yuz{ min-height:104px; }
+  .ko-hf-tanim span{ font-size:.66rem; }
+  .ko-hf-kavram b{ font-size:.88rem; }
+  .ko-ek-cumle p{ font-size:1rem; }
+  .ko-gr-kovalar{ grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; }
+  .ko-gr-kova{ min-height:96px; }
+  .ko-gr-kova-bas{ font-size:.82rem; padding:6px 8px; }
+  .ko-gr-cip{ padding:8px 12px; }
+}
+
+@media (prefers-reduced-motion: reduce){
+  .ko-hf-ic,.ko-cark-teker,.ko-ust-cubuk span{ transition:none; }
+  .ko-basari,.ko-sallan,.ko-dd-ipuclari li.yeni,.ko-cark-gelen b{ animation:none; }
+}

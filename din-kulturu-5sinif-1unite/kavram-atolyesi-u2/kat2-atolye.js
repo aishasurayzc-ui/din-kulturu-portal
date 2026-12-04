@@ -747,7 +747,12 @@
     { ad: 'Hüküm → çeşit', zincir: [['farz'], ['cuma', 'cenaze']], not: 'Beş vakit namazın farzları, cuma ve cenaze namazı farzdır.' },
     { ad: 'Hüküm → çeşit', zincir: [['vacip'], ['vitir', 'bayram']], not: 'Vitir ve bayram namazları vaciptir (ders kitabına göre).' },
     { ad: 'Hüküm → çeşit', zincir: [['nafile'], ['teravih', 'teheccut']], not: 'Farzların öncesi/sonrasındaki sünnetler, teravih ve teheccüt nafile (sünnet) namazlardır.' },
-    { ad: 'Son oturuş → dua', zincir: [['kade'], ['tahiyyat'], ['sehadet']], not: 'Son oturuşta Tahiyyat duası okunur; dua kelime-i şehadetle biter.' }
+    { ad: 'Son oturuş → dua', zincir: [['kade'], ['tahiyyat'], ['sehadet']], not: 'Son oturuşta Tahiyyat duası okunur; dua kelime-i şehadetle biter.' },
+    { ad: 'Son oturuş → selam', zincir: [['kade'], ['selam']], not: 'Namaz tekbirle başlar, selamla biter.' },
+    { ad: 'Abdestin parçası', zincir: [['mesh'], ['abdest']], not: 'Abdestte baş, kulaklar ve boyun meshedilir.' },
+    { ad: 'Beş vakit', zincir: [['sabah', 'ogle', 'ikindi', 'aksam', 'yatsi'], ['farz']], not: 'Beş vakit namazın farzları farzdır: sabah 2, öğle 4, ikindi 4, akşam 3, yatsı 4 rekât.' },
+    { ad: 'Yatsıdan sonra', zincir: [['yatsi'], ['vitir']], not: 'Yatsı namazından sonra vitir namazı kılınır.' },
+    { ad: 'Camide cemaat', zincir: [['cami'], ['kamet'], ['saf'], ['cemaat']], not: 'Camide kamet okununca cemaat imamın arkasında saf tutar.' }
   ];
   ETKINLIK.harita = function (alan, ctx, opt) {
     var mod = opt.mod || 'kesfet';
