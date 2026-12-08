@@ -5204,6 +5204,39 @@ function ogrenmeCercevesiHtml(sinif, index, unite){
 var S5_RENK = ['--turkuaz','--mavi','--yesil','--sari','--mor'];
 var S5_SLOGAN = ['Evreni keşfet','Huzuru hisset','Bilgiyle buluş','Hikâyeyle yolculuk','Sanatı keşfet'];
 
+/* 2026-12-07: 3B EĞİTİM ANİMASYONLARI — bağımsız modül: egitim-animasyonlari/
+   (abdest/, namaz/, hac/). 5. sınıf 2. ünite: Abdest + Namaz; 7. sınıf 2. ünite: Hac.
+   Yalnızca bu ünitelerde görünür; başka hiçbir içeriği değiştirmez. */
+var EGITIM_ANIM = {
+  s5: { 2: [
+    { href:'egitim-animasyonlari/abdest/index.html', ikon:'💧', kisa:'3B Animasyon: Abdest Nasıl Alınır?',
+      ad:'ABDEST NASIL ALINIR? – 3B EĞİTİM ANİMASYONU', ac:'Adım adım abdest · farzlar işaretli · Türkçe anlatım ve altyazı · etkinlikler',
+      zemin:'radial-gradient(ellipse at 20% 0%, #2e6b8a 0%, #12303f 60%, #070f14 100%)' },
+    { href:'egitim-animasyonlari/namaz/index.html', ikon:'🕌', kisa:'3B Animasyon: Namaz Nasıl Kılınır?',
+      ad:'NAMAZ NASIL KILINIR? – 3B EĞİTİM ANİMASYONU', ac:'Hazırlıktan selama 12 aşama · rükû ve secde yakın çekim · rekât tablosu · etkinlikler',
+      zemin:'radial-gradient(ellipse at 20% 0%, #7a2a2f 0%, #33130f 60%, #120806 100%)' } ] },
+  s7: { 2: [
+    { href:'egitim-animasyonlari/hac/index.html', ikon:'🕋', kisa:'3B Animasyon: Hac İbadeti Nasıl Yapılır?',
+      ad:'HAC İBADETİ NASIL YAPILIR? – 3B EĞİTİM FİLMİ', ac:'Uzaydan Mekke’ye · ihram, Arafat, Müzdelife, Mina, tavaf, sa’y · hac–umre farkı · etkinlikler',
+      zemin:'radial-gradient(ellipse at 20% 0%, #6b5a2e 0%, #2a2210 60%, #0d0b05 100%)' } ] }
+};
+function egitimAnimListe(sid, no){ return (EGITIM_ANIM[sid] && EGITIM_ANIM[sid][Number(no)]) || []; }
+function egitimAnimKartHtml(sid, no){
+  return egitimAnimListe(sid, no).map(function(a){
+    return '<a class="kdk-giris-kart" href="'+a.href+'" style="text-decoration:none;background:'+a.zemin+'">'+
+      '<span class="kdk-amblem" aria-hidden="true">'+a.ikon+'</span>'+
+      '<span><b>'+a.ad+'</b><span class="ac">'+a.ac+'</span></span>'+
+      '<span class="kdk-git">İzle ▶</span></a>';
+  }).join('');
+}
+function egitimAnimUniteHtml(sinif, index){
+  var l = egitimAnimListe(sinif.id, index + 1);
+  if(!l.length) return '';
+  return '<div class="ea-unite">'+l.map(function(a){
+    return '<a class="ea-unite-btn" href="'+a.href+'"><span aria-hidden="true">'+a.ikon+'</span><span>'+a.kisa+'</span><span class="msi" aria-hidden="true">play_circle</span></a>';
+  }).join('')+'</div>';
+}
+
 /* mebBilgi (isteğe bağlı): { no, ad, ek } — kartın MEB programındaki yeri.
    Yalnızca GÖRÜNEN numara/etiketi değiştirir; id, bağlantı, ilerleme kaydı
    ve oyun/görsel anahtarları hâlâ portal sırasından (index) hesaplanır. */
@@ -5239,6 +5272,7 @@ function uniteKartHtml(sinif, unite, index, mebBilgi){
           '<a class="s5-aksiyon s5-aksiyon--dene" href="'+uniteSayfasi(sinif.id, href, 'degerlendirme')+'#yazili"><span class="msi" aria-hidden="true">psychology</span>Kendini Dene</a>'+
         '</div>'
       ) : '')+
+      egitimAnimUniteHtml(sinif, index)+
       uniteKonuListesiHtml(sinif, href, index)+
       ogrenmeCercevesiHtml(sinif, index, unite)+
       uniteYoluHtml(sinif, href, index)+
@@ -7030,6 +7064,8 @@ function unitePaneli(sid,no){
     '<div class="oy-ogyuva"></div>'+
     '<h4 class="oy-dijital-baslik">💻 Dijital Oyunlar</h4>'+
     kdkKartHtml(sid, no)+
+    hac3dKartHtml(sid, no)+
+    egitimAnimKartHtml(sid, no)+
     kavramOyunHtml(sid, no)+
     '<h4 style="margin:22px 0 4px;font-size:18px;font-weight:900;color:var(--baslik)">🎮 Hazır Oyun Kütüphanesi</h4>'+
     '<p class="oy-yol">Bu ünite için '+lib.length+' farklı oyun hazır. Hepsi bu ünitenin kendi kavram, soru ve eşleştirmeleriyle doldurulmuştur.</p>'+
@@ -7212,6 +7248,16 @@ function hafizaTahtaHtml(sid, no, mekId){
     '<div data-hafiza-oyun="'+v+'"></div></div>';
 }
 function hafizaTahtaKur(kok){ if(kok && window.HafizaOyunu) window.HafizaOyunu.hepsiniKur(kok); }
+/* 2026-12-05: 7. sınıf 2. ünite — HAC YOLCULUĞU – 3D ANİMASYON (yeni modül:
+   din-kulturu-7sinif-1unite/hac-3d-animasyon/). Yalnızca s7 2. ünitede görünür. */
+function hac3dKartHtml(sid, no){
+  if(sid !== 's7' || Number(no) !== 2) return '';
+  return '<a class="kdk-giris-kart" href="din-kulturu-7sinif-1unite/hac-3d-animasyon/index.html" style="text-decoration:none;background:radial-gradient(ellipse at 20% 0%, #2f5d50 0%, #10241f 60%, #070d0b 100%)">'+
+    '<span class="kdk-amblem" aria-hidden="true">🕋</span>'+
+    '<span><b>HAC YOLCULUĞU – 3D ANİMASYON</b>'+
+    '<span class="ac">İhramdan sa’ye haccın yapılışı · 9 sahne · Türkçe seslendirme ve altyazı · yaklaşık 6 dakika</span></span>'+
+    '<span class="kdk-git">İzle ▶</span></a>';
+}
 function kdkKartHtml(sid, no){
   return '<button type="button" class="kdk-giris-kart" data-kdk-ac data-sinif="'+sid+'" data-no="'+no+'">'+
     '<span class="kdk-amblem" aria-hidden="true">🏆</span>'+
@@ -8345,6 +8391,13 @@ body.kdk-acik{ overflow:hidden; }
 @media (prefers-reduced-motion: reduce){ .kdk-amblem-buyuk, .kdk-sec.dogru, .kdk-konfeti i{ animation:none; } }
 
 /* Portal içi giriş kartları */
+/* 2026-12-07: 3B eğitim animasyonu bağlantıları (ünite kartı) */
+.ea-unite{ display:flex; flex-direction:column; gap:6px; margin:10px 14px 4px; }
+.ea-unite-btn{ display:flex; align-items:center; gap:8px; padding:9px 12px; border-radius:12px; text-decoration:none; font-weight:800; font-size:14px;
+  color:#fff; background:linear-gradient(135deg,#1f4f43,#123029); border:1px solid rgba(216,178,90,.55); box-shadow:0 4px 14px rgba(0,0,0,.12); }
+.ea-unite-btn span:nth-child(2){ flex:1; }
+.ea-unite-btn .msi{ color:#e6c46e; }
+.ea-unite-btn:hover{ transform:translateY(-1px); border-color:#e6c46e; }
 .kdk-giris-kart{ display:flex; align-items:center; gap:16px; margin:16px 0; padding:16px 18px; border-radius:20px; cursor:pointer; text-align:left; width:100%;
   border:0; font:inherit; color:#fff; background:radial-gradient(ellipse at 20% 0%, #4a37b5 0%, #1a1450 60%, #0a0a26 100%);
   box-shadow:0 10px 26px -8px rgba(26,20,80,.6); }
