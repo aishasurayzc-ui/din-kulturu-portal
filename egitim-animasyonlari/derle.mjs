@@ -16,7 +16,7 @@ const FILMLER = {
 for(const [film, modeller] of Object.entries(FILMLER)){
   await build({ entryPoints: [path.join(kok, film, film + '.js')], bundle: true, format: 'iife', minify: true, target: 'es2020',
     outfile: path.join(kok, film, film + '.paket.js'), plugins: [threeEklenti], legalComments: 'eof', logLevel: 'warning' });
-  const klasor = film === 'hac' ? 'ortak/modeller/gercek' : 'ortak/modeller';   // hac: gerçekçi modeller (2026-12-08)
+  const klasor = (film === 'hac' || film === 'abdest') ? 'ortak/modeller/gercek' : 'ortak/modeller';   // hac + abdest: gerçekçi modeller (2026-12-08)
   const govde = modeller.map(m => JSON.stringify(m) + ':"' + fs.readFileSync(path.join(kok, klasor, m + '.glb')).toString('base64') + '"').join(',\n');
   fs.writeFileSync(path.join(kok, film, 'modeller.js'), '/* gömülü 3B modeller (file:// ile çevrimdışı açılış için) — derle.mjs üretir */\nwindow.DKAB_MODEL=Object.assign(window.DKAB_MODEL||{},{\n' + govde + '\n});\n');
   console.log(film, 'tamam');
