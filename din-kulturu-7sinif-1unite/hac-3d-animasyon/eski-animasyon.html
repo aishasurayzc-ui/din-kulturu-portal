@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>HAC YOLCULUĞU – 3D ANİMASYON · 7. Sınıf 2. Ünite</title>
+<meta name="description" content="7. sınıf Din Kültürü 2. ünite Hac ve Kurban: haccın yapılışını adım adım gösteren, Türkçe seslendirmeli 3 boyutlu eğitim animasyonu.">
+<link rel="stylesheet" href="hac-3d.css">
+</head>
+<body>
+<header class="h3-ust">
+  <a class="h3-geri" href="../../din-kulturu-tum-siniflar.html?oyun=s7-u2">← Portala dön</a>
+  <div>
+    <p class="h3-ust-kucuk">7. Sınıf · 2. Ünite · Hac ve Kurban</p>
+    <h1>HAC YOLCULUĞU – 3D ANİMASYON</h1>
+  </div>
+</header>
+
+<main class="h3-ana">
+  <section id="h3-oynatici" class="h3-oynatici" tabindex="-1" aria-label="Hac yolculuğu 3D animasyon oynatıcısı">
+    <div class="h3-sahne">
+      <canvas id="h3-tuval" width="1280" height="720" role="img" aria-label="Hac ibadetinin yapılışını gösteren 3 boyutlu animasyon"></canvas>
+      <div id="h3-baslat-kat" class="h3-baslat-kat">
+        <button type="button" id="h3-baslat" class="h3-baslat">▶ Animasyonu Başlat</button>
+        <p id="h3-durum" class="h3-durum" role="status">Sahneler hazırlanıyor…</p>
+      </div>
+    </div>
+    <div class="h3-kontrol">
+      <div class="h3-ilerleme-kap">
+        <div id="h3-isaretler" class="h3-isaretler" aria-hidden="true"></div>
+        <input id="h3-ilerleme" class="h3-ilerleme" type="range" min="0" max="1000" value="0" step="1" aria-label="İlerleme çubuğu">
+      </div>
+      <div class="h3-dugmeler">
+        <button type="button" id="h3-oynat" class="h3-d h3-d-ana" aria-label="Oynat" title="Oynat (Boşluk)">▶</button>
+        <button type="button" id="h3-bastan" class="h3-d" aria-label="Baştan başlat" title="Baştan başlat">⟲</button>
+        <button type="button" id="h3-geri" class="h3-d" aria-label="10 saniye geri" title="10 sn geri (←)">−10</button>
+        <button type="button" id="h3-ileri" class="h3-d" aria-label="10 saniye ileri" title="10 sn ileri (→)">+10</button>
+        <span id="h3-sure" class="h3-sure">0:00 / 0:00</span>
+        <span class="h3-bosluk"></span>
+        <label class="h3-sec"><span class="gizli">Sahne seçimi</span>
+          <select id="h3-sahnesec" aria-label="Sahne seçimi"></select></label>
+        <label class="h3-sec"><span class="gizli">Anlatıcı</span>
+          <select id="h3-sessec" aria-label="Anlatıcı sesi">
+            <option value="emel">Anlatıcı: Kadın</option>
+            <option value="ahmet">Anlatıcı: Erkek</option>
+          </select></label>
+        <button type="button" id="h3-sesac" class="h3-d" aria-label="Sesi aç/kapat" title="Ses aç/kapat (M)">🔊</button>
+        <input id="h3-sesduzey" class="h3-sesduzey" type="range" min="0" max="100" value="90" aria-label="Ses seviyesi">
+        <button type="button" id="h3-altyazi" class="h3-d h3-cc" aria-label="Altyazı aç/kapat" title="Altyazı (C)">CC</button>
+        <button type="button" id="h3-kayit" class="h3-d h3-kayit-d" title="Videoyu dosya olarak kaydet">🎬 Videoyu Dışa Aktar</button>
+        <button type="button" id="h3-tam" class="h3-d" aria-label="Tam ekran" title="Tam ekran (F)">⛶</button>
+      </div>
+      <div id="h3-kayit-panel" class="h3-kayit-panel" hidden>
+        <p><b>Videoyu dosya olarak kaydet (1920×1080)</b><br>Animasyon baştan sona gerçek zamanlı oynatılarak kaydedilir (yaklaşık süre kadar sürer). Yalnızca bu tarayıcının desteklediği biçimler seçilebilir.</p>
+        <div id="h3-kayit-bicimler" class="h3-kayit-bicimler"></div>
+        <p id="h3-kayit-bilgi" class="h3-kayit-bilgi" role="status"></p>
+        <button type="button" id="h3-kayit-iptal" class="h3-kucuk-d">Kaydı iptal et</button>
+        <button type="button" id="h3-kayit-kapat" class="h3-kucuk-d">Kapat</button>
+      </div>
+    </div>
+    <p id="h3-canli" class="gizli" aria-live="polite"></p>
+  </section>
+
+  <section class="h3-bilgi">
+    <h2>Sahneler</h2>
+    <ol id="h3-bolumler" class="h3-bolumler"></ol>
+    <p class="h3-not">Kısayollar: <kbd>Boşluk</kbd> oynat/duraklat · <kbd>←</kbd>/<kbd>→</kbd> 10 sn · <kbd>F</kbd> tam ekran · <kbd>M</kbd> ses · <kbd>C</kbd> altyazı. Animasyon internet bağlantısı olmadan da çalışır.</p>
+  </section>
+</main>
+
+<script src="kutuphane/three.min.js"></script>
+<script src="hac-3d-veri.js"></script>
+<script src="hac-3d-dunyalar.js"></script>
+<script src="hac-3d-sahneler.js"></script>
+<script src="hac-3d.js"></script>
+</body>
+</html>
