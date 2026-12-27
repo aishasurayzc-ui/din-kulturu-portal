@@ -5209,6 +5209,12 @@ var S5_SLOGAN = ['Evreni keşfet','Huzuru hisset','Bilgiyle buluş','Hikâyeyle 
    Yalnızca bu ünitelerde görünür; başka hiçbir içeriği değiştirmez. */
 var EGITIM_ANIM = {
   s5: { 2: [
+    { href:'egitim-oyunlari/namazlari-yerlestir/index.html', ikon:'📦', kisa:'Oyun: Namazları Kutularına Yerleştir!', git:'Oyna ▶', msi:'sports_esports',
+      ad:'NAMAZLARI KUTULARINA YERLEŞTİR!', ac:'Sürükle-bırak oyunu · farz, vacip ve sünnet namazlar · 3 seviye · akıllı tahta ve tablette oynanır',
+      zemin:'radial-gradient(ellipse at 20% 0%, #c26a12 0%, #6b3503 60%, #2b1502 100%)' },
+    { href:'egitim-oyunlari/namazin-sifreli-sekilleri/index.html', ikon:'🔺', kisa:'Oyun: Namazın Şifreli Şekilleri', git:'Oyna ▶', msi:'sports_esports',
+      ad:'NAMAZIN ŞİFRELİ ŞEKİLLERİ', ac:'Sesli oyun · namazın 12 farzı · kare, daire ve üçgen şifreleri · 3 bölüm',
+      zemin:'radial-gradient(ellipse at 20% 0%, #14808a 0%, #0a4a54 60%, #052a30 100%)' },
     { href:'egitim-animasyonlari/abdest/index.html', ikon:'💧', kisa:'Film: Abdest Nasıl Alınır?',
       ad:'ABDEST NASIL ALINIR? – FİLM', ac:'Adım adım abdest · farzlar işaretli · Türkçe seslendirme ve altyazı · 2 dk 37 sn',
       zemin:'radial-gradient(ellipse at 20% 0%, #2e6b8a 0%, #12303f 60%, #070f14 100%)' },
@@ -5229,14 +5235,14 @@ function egitimAnimKartHtml(sid, no){
     return '<a class="kdk-giris-kart" href="'+a.href+'" style="text-decoration:none;background:'+a.zemin+'">'+
       '<span class="kdk-amblem" aria-hidden="true">'+a.ikon+'</span>'+
       '<span><b>'+a.ad+'</b><span class="ac">'+a.ac+'</span></span>'+
-      '<span class="kdk-git">İzle ▶</span></a>';
+      '<span class="kdk-git">'+(a.git||'İzle ▶')+'</span></a>';
   }).join('');
 }
 function egitimAnimUniteHtml(sinif, index){
   var l = egitimAnimListe(sinif.id, index + 1);
   if(!l.length) return '';
   return '<div class="ea-unite">'+l.map(function(a){
-    return '<a class="ea-unite-btn" href="'+a.href+'"><span aria-hidden="true">'+a.ikon+'</span><span>'+a.kisa+'</span><span class="msi" aria-hidden="true">play_circle</span></a>';
+    return '<a class="ea-unite-btn" href="'+a.href+'"><span aria-hidden="true">'+a.ikon+'</span><span>'+a.kisa+'</span><span class="msi" aria-hidden="true">'+(a.msi||'play_circle')+'</span></a>';
   }).join('')+'</div>';
 }
 
